@@ -4,7 +4,7 @@ Tags: plugin, manutenzione, sicurezza, aggiornamenti
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.14
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Ad ogni controllo, Controllo stato plugin analizza tutti i plugin installati e l
 * Plugin che non ricevono un aggiornamento da molti mesi
 * Plugin testati solo con una versione di WordPress notevolmente più vecchia
 
-I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard dei plugin, oltre che in una pagina di report dedicata sotto **Strumenti → Stato plugin**. Le soglie per "Verificare" e "Azione necessaria" sono liberamente configurabili. La notifica via email è attiva per impostazione predefinita (mensile) e può essere personalizzata o disattivata nelle impostazioni.
+I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard dei plugin, oltre che in una pagina di report dedicata sotto **Strumenti → Stato plugin**. Le soglie per "Verificare" e "Azione necessaria" sono liberamente configurabili. Dopo la configurazione il plugin verifica da solo: la prima verifica parte automaticamente, poi viene eseguita in background all'intervallo scelto (giornaliero, settimanale o mensile). La notifica via email in caso di azione necessaria è attiva per impostazione predefinita e può essere personalizzata o disattivata nelle impostazioni.
 
 **Nota sul valore «Testato fino a»:** questo valore è mantenuto dall'autore stesso del plugin e non è verificato da nessun altro. Un rilievo basato su di esso è un indizio, non una prova — la data dell'ultimo aggiornamento dice in genere di più sul reale stato di manutenzione.
 
@@ -31,6 +31,18 @@ I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard 
 Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — non è necessario alcun server di aggiornamento separato.
 
 == Changelog ==
+
+= 1.2.0 =
+* Verifica automatica: dopo la configurazione il plugin verifica da solo. La prima verifica parte automaticamente poco dopo l'attivazione, poi la verifica viene eseguita all'intervallo scelto (giornaliero, settimanale o mensile; predefinito: settimanale). La verifica automatica è ora un'impostazione a sé e non è più legata alla notifica via e-mail.
+* Il report viene ora salvato in modo permanente invece di scadere dopo una settimana — in precedenza, con una verifica mensile, il report risultava vuoto per tre settimane su quattro.
+* La pianificazione si ripara da sola: se la voce cron manca o non corrisponde alle impostazioni, viene ricreata alla visita successiva della bacheca (anche dopo un aggiornamento tramite l'update checker, in cui il plugin non viene riattivato).
+* E-mail: nuova opzione "Invia l'e-mail solo se ci sono nuovi riscontri" (predefinita: attiva), così le verifiche giornaliere o settimanali non inviano ogni volta la stessa e-mail.
+* La pagina delle impostazioni mostra l'ultima e la prossima esecuzione automatica e avvisa se WP-Cron non funziona in modo affidabile.
+* "Controlla ora" mostra ora una barra di avanzamento (plugin per plugin); senza JavaScript resta il normale modulo come alternativa.
+* Le verifiche si bloccano a vicenda, in modo che cron ed esecuzione manuale non verifichino mai contemporaneamente.
+* Alla cancellazione del plugin vengono rimossi tutti i dati salvati (uninstall.php).
+* Aggiunte le traduzioni per i nuovi testi (en, da, it, fr); i file sorgente .po sono ora inclusi.
+* bump-version.sh imposta ora la versione anche nei file readme-{locale}.txt.
 
 = 1.1.14 =
 * Il popup "Visualizza dettagli" (Descrizione, Installazione, Changelog, Avviso di aggiornamento) viene ora localizzato, invece di mostrare sempre il readme.txt tedesco. Per ogni lingua supportata è incluso un readme-{locale}.txt nello stesso formato, letto automaticamente in base alla lingua del sito. Anche la breve descrizione sotto il nome del plugin nell'elenco plugin viene ora tradotta.
@@ -79,6 +91,9 @@ Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — n
 Le note di rilascio precedenti (prima del passaggio a GitHub) non sono documentate in dettaglio. I commit più vecchi si trovano nella [cronologia dei commit su GitHub](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Dopo la configurazione il plugin verifica ora da solo (predefinito: settimanale, prima verifica automatica). Le installazioni esistenti mantengono il comportamento precedente: se la notifica via e-mail era disattivata, resta disattivata anche la verifica automatica — si attiva in Strumenti → Stato plugin → Impostazioni.
 
 = 1.1.13 =
 Aggiunge le traduzioni in danese, italiano e francese. Nessuna azione necessaria.

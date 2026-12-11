@@ -30,10 +30,14 @@ fi
 
 sed -i "s/^ \* Version:.*/ * Version:           $NEW/" "$PHP_FILE"
 sed -i "s/^Stable tag:.*/Stable tag: $NEW/" "$README_FILE"
+# Lokalisierte readme-{locale}.txt tragen ebenfalls einen Stable tag.
+for f in "$DIR"/readme-*.txt; do
+	[ -e "$f" ] && sed -i "s/^Stable tag:.*/Stable tag: $NEW/" "$f"
+done
 
 echo "Version auf $NEW gesetzt in:"
 echo "  - $(basename "$PHP_FILE")"
-echo "  - $(basename "$README_FILE")"
+echo "  - $(basename "$README_FILE") und readme-*.txt"
 echo
 echo "Nicht vergessen: git add . && git commit -m \"Version $NEW\" && git push"
 echo "                 + Release-Tag v$NEW auf GitHub erstellen"

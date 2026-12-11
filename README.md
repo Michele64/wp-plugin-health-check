@@ -6,10 +6,13 @@ A WordPress admin tool that checks every installed plugin against the WordPress.
 
 - Adds a "Zustand" (health) column to the Plugins list, with a warning row for anything that needs attention
 - Configurable thresholds for "check this" vs. "action needed" (based on months since last update)
-- Optional scheduled scans with email notification (daily / weekly / monthly)
+- **Automatic checks after setup:** the first scan starts by itself shortly after activation, then the plugin re-checks in the background at a chosen interval (daily / weekly / monthly, default weekly) via WP-Cron
+- Optional email notification when action is needed (by default only when new findings have appeared)
+- "Check now" with a progress bar, plugin by plugin
+- The schedule repairs itself if the cron entry goes missing; the settings page shows the last and next run and warns if WP-Cron is not running reliably
 - A dedicated report page under **Tools → Plugin-Zustand**
 
-The plugin's UI is German-only at this point (built for German-speaking clients); the codebase is prepared for translation via standard WordPress i18n (`__()` / `_e()` with the `wp-plugin-health-check` text domain, `.pot` template included in `/languages`).
+The source strings are German; translations for English (US/GB), Danish, Italian and French are included in `/languages` (`.pot` template, `.po` sources and compiled `.mo` files; text domain `wp-plugin-health-check`).
 
 ## Installation
 
@@ -18,6 +21,14 @@ The plugin's UI is German-only at this point (built for German-speaking clients)
 3. Activate the plugin
 
 The plugin checks this repository for updates automatically via the bundled [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker) library — no separate update server needed.
+
+## Automatic checks
+
+After activation nothing else has to be configured: a one-off first scan runs a minute or so later (as soon as WP-Cron fires), after that the scan repeats at the interval chosen under **Tools → Plugin-Zustand → Settings**. The report is stored permanently, so it never expires between runs.
+
+WP-Cron only fires when the site is visited. On sites with little traffic, or with `DISABLE_WP_CRON` set, call `wp-cron.php` from a system cron job — the settings page warns when a run is overdue.
+
+Installations upgraded from < 1.2.0 keep their previous behaviour (automatic checks were tied to the email option); enable them in the settings if needed. See [wp-plugin-health-check.md](wp-plugin-health-check.md) for details.
 
 ## Requirements
 

@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.14
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Ved hver kontrol gennemsøger Plugin-tilstandskontrol alle installerede plugins 
 * Plugins, der ikke har fået en opdatering i mange måneder
 * Plugins, der kun er testet mod en markant ældre WordPress-version
 
-Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversigt samt på en separat rapportside under **Værktøjer → Plugin-tilstand**. Grænseværdierne for "Kontrollér" og "Handling nødvendig" kan indstilles frit. E-mailnotifikation er som standard aktiveret (månedligt) og kan tilpasses eller deaktiveres i indstillingerne.
+Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversigt samt på en separat rapportside under **Værktøjer → Plugin-tilstand**. Grænseværdierne for "Kontrollér" og "Handling nødvendig" kan indstilles frit. Efter opsætningen kontrollerer pluginet selv: Den første kørsel starter automatisk, derefter kører kontrollen i baggrunden med det valgte interval (dagligt, ugentligt eller månedligt). E-mailnotifikation ved handlingsbehov er som standard aktiveret og kan tilpasses eller deaktiveres i indstillingerne.
 
 **Bemærkning om værdien „Testet op til":** Denne værdi vedligeholdes af den enkelte plugin-forfatter selv og kontrolleres ikke af nogen. Et fund herom er en indikation, ikke et bevis — datoen for sidste opdatering siger som regel mere om den faktiske vedligeholdelsestilstand.
 
@@ -31,6 +31,18 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.2.0 =
+* Automatisk kontrol: Efter opsætningen kontrollerer pluginet nu selv. Den første kørsel starter af sig selv kort efter aktiveringen, derefter kører kontrollen med det valgte interval (dagligt, ugentligt eller månedligt; standard: ugentligt). Den automatiske kontrol er nu en separat indstilling og ikke længere knyttet til e-mailnotifikationen.
+* Rapporten gemmes nu permanent i stedet for at udløbe efter en uge — tidligere var rapporten ved månedlig kontrol tom tre uger ud af fire.
+* Tidsplanen reparerer sig selv: Mangler cron-posten, eller passer den ikke til indstillingerne, oprettes den igen ved næste besøg i dashboardet (også efter en opdatering via opdateringskontrollen, hvor pluginet ikke aktiveres igen).
+* E-mail: Ny indstilling "Send kun e-mail, når der er kommet nye fund" (standard: til), så daglige eller ugentlige kontroller ikke sender den samme e-mail hver gang.
+* Indstillingssiden viser seneste og næste automatiske kørsel og advarer, hvis WP-Cron ikke kører pålideligt.
+* "Kontrollér nu" viser nu en statuslinje (plugin for plugin); uden JavaScript bruges den almindelige formular som reserve.
+* Kontroller blokerer hinanden, så cron og en manuel kørsel aldrig kontrollerer samtidig.
+* Alle gemte data fjernes, når pluginet slettes (uninstall.php).
+* Oversættelser til de nye tekster (en, da, it, fr) tilføjet; .po-kildefilerne følger nu med.
+* bump-version.sh sætter nu også versionen i readme-{locale}.txt-filerne.
 
 = 1.1.14 =
 * "Vis detaljer"-popuppen (beskrivelse, installation, changelog, opgraderingsbeskeder) lokaliseres nu også, i stedet for altid at vise den tyske readme.txt. Der medfølger en readme-{locale}.txt i samme format for hvert understøttet sprog, som automatisk hentes ud fra sidens sprog. Den korte beskrivelse under plugin-navnet i plugin-listen oversættes nu også.
@@ -79,6 +91,9 @@ Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdater
 Tidligere versionsnoter (før flytningen til GitHub) er ikke dokumenteret i detaljer. Ældre commits kan findes i [GitHub-commit-historikken](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Efter opsætningen kontrollerer pluginet nu selv (standard: ugentligt, første kørsel automatisk). Eksisterende installationer beholder deres hidtidige adfærd: var e-mailnotifikationen slået fra, forbliver den automatiske kontrol også slået fra — den kan aktiveres under Værktøjer → Plugin-tilstand → Indstillinger.
 
 = 1.1.13 =
 Tilføjer dansk, italiensk og fransk oversættelse. Ingen handling nødvendig.

@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.14
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ On every check, Plugin Health Check scans all installed plugins and compares the
 * Plugins that haven't received an update in many months
 * Plugins only tested against a noticeably older WordPress version
 
-Results show up directly as an extra column in the regular Plugins list, as well as on a dedicated report page under **Tools → Plugin Health**. The thresholds for "Review" and "Action needed" can be set freely. Email notifications are on by default (monthly) and can be adjusted or turned off in the settings.
+Results show up directly as an extra column in the regular Plugins list, as well as on a dedicated report page under **Tools → Plugin Health**. The thresholds for "Review" and "Action needed" can be set freely. After setup the plugin checks by itself: the first run starts automatically, after that the check runs in the background at the chosen interval (daily, weekly or monthly). Email notifications when action is needed are on by default and can be adjusted or turned off in the settings.
 
 **A note on the "Tested up to" value:** this value is maintained by the plugin author themselves and isn't checked by anyone else. A finding based on it is a hint, not proof — the date of the last update usually says more about how well a plugin is actually maintained.
 
@@ -31,6 +31,18 @@ Results show up directly as an extra column in the regular Plugins list, as well
 Updates are pulled automatically from the GitHub repository — no separate update server needed.
 
 == Changelog ==
+
+= 1.2.0 =
+* Automatic checks: after setup the plugin now checks by itself. The first run starts on its own shortly after activation, after that the check runs at the chosen interval (daily, weekly or monthly; default: weekly). The automatic check is now a separate setting and no longer tied to the email notification.
+* The report is now stored permanently instead of expiring after one week — previously, with a monthly check, the report was empty for three out of four weeks.
+* The schedule repairs itself: if the cron entry is missing or does not match the settings, it is recreated on the next dashboard visit (also after an update via the update checker, where the plugin is not re-activated).
+* Email: new option "Only send an email when new findings have appeared" (default: on), so daily or weekly checks don't send the same email every time.
+* The settings page shows the last and next automatic run and warns when WP-Cron is not running reliably.
+* "Check now" now shows a progress bar (plugin by plugin); without JavaScript the regular form remains as a fallback.
+* Scans lock each other out so that cron and a manual run never check at the same time.
+* All stored data is removed when the plugin is deleted (uninstall.php).
+* Translations for the new texts (en, da, it, fr) added; the .po source files are now included.
+* bump-version.sh now also sets the version in the readme-{locale}.txt files.
 
 = 1.1.14 =
 * The "View Details" popup (Description, Installation, Changelog, Upgrade Notice) is now localized too, instead of always showing the German readme.txt. A matching readme-{locale}.txt in the same format ships for each supported language and is picked up automatically based on the site language. The short description under the plugin name in the Plugins list is now translated as well.
@@ -79,6 +91,9 @@ Updates are pulled automatically from the GitHub repository — no separate upda
 Earlier release notes (before the move to GitHub) aren't documented in detail. Older commits can be found in the [GitHub commit history](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+After setup the plugin now checks by itself (default: weekly, first run automatic). Existing installations keep their previous behaviour: if the email notification was off, the automatic check stays off as well — enable it under Tools → Plugin Health → Settings.
 
 = 1.1.13 =
 Adds Danish, Italian, and French translations. No action needed.

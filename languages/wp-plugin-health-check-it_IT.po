@@ -1,0 +1,337 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Plugin-Zustandspruefung (wp-plugin-health-check)\n"
+"Report-Msgid-Bugs-To: https://github.com/Michele64/wp-plugin-health-check/issues\n"
+"PO-Revision-Date: 2026-12-11 09:16+0000\n"
+"Last-Translator: Michele Chesi\n"
+"Language-Team: Italian\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: wp-plugin-health-check.php:156
+msgid "Täglich (Plugin-Zustandsprüfung)"
+msgstr "Giornaliero (Controllo stato plugin)"
+
+#: wp-plugin-health-check.php:160
+msgid "Wöchentlich (Plugin-Zustandsprüfung)"
+msgstr "Settimanale (Controllo stato plugin)"
+
+#: wp-plugin-health-check.php:164
+msgid "Monatlich (Plugin-Zustandsprüfung)"
+msgstr "Mensile (Controllo stato plugin)"
+
+#: wp-plugin-health-check.php:172
+msgid "Täglich"
+msgstr "Giornaliero"
+
+#: wp-plugin-health-check.php:173
+msgid "Wöchentlich"
+msgstr "Settimanale"
+
+#: wp-plugin-health-check.php:174
+msgid "Monatlich"
+msgstr "Mensile"
+
+#: wp-plugin-health-check.php:338
+msgid ""
+"Nicht mehr im Verzeichnis abrufbar. Das Plugin wurde vermutlich geschlossen "
+"— als Grund kommen ein Rückzug durch den Autor, ein Richtlinienverstoß oder "
+"eine Sicherheitslücke infrage."
+msgstr ""
+"Non più disponibile nella directory. Il plugin è stato probabilmente chiuso "
+"— le possibili cause sono il ritiro da parte dell'autore, una violazione "
+"delle linee guida o una vulnerabilità di sicurezza."
+
+#: wp-plugin-health-check.php:340
+msgid ""
+"Stammt nicht aus dem WordPress.org-Verzeichnis. Bei Premium-Plugins ist das "
+"normal; die Aktualität muss dann beim Anbieter geprüft werden."
+msgstr ""
+"Non proviene dalla directory di WordPress.org. È normale per i plugin "
+"premium; l'aggiornamento va verificato presso il fornitore."
+
+#: wp-plugin-health-check.php:356
+msgid ""
+"Seit %d Monaten kein Update. Für ein Plugin auf einer produktiven Seite ist "
+"das ein Ersatzkandidat."
+msgstr ""
+"Nessun aggiornamento da %d mesi. Per un plugin su un sito in produzione, è "
+"un candidato alla sostituzione."
+
+#: wp-plugin-health-check.php:362
+msgid "Seit %d Monaten kein Update."
+msgstr "Nessun aggiornamento da %d mesi."
+
+#: wp-plugin-health-check.php:372
+msgid "Nur bis WordPress %1$s getestet, installiert ist %2$s."
+msgstr "Testato solo fino a WordPress %1$s, la versione installata è %2$s."
+
+#: wp-plugin-health-check.php:419
+msgid "Keine Berechtigung."
+msgstr "Permesso negato."
+
+#: wp-plugin-health-check.php:450
+msgid "Unbekanntes Plugin."
+msgstr "Plugin sconosciuto."
+
+#: wp-plugin-health-check.php:630
+msgid "[%1$s] %2$d Plugins brauchen Aufmerksamkeit"
+msgstr "[%1$s] %2$d plugin richiedono attenzione"
+
+#: wp-plugin-health-check.php:700
+msgid "Zustand"
+msgstr "Stato"
+
+#: wp-plugin-health-check.php:713
+msgid "Einstellungen"
+msgstr "Impostazioni"
+
+#: wp-plugin-health-check.php:728
+msgid "Noch nicht geprüft"
+msgstr "Non ancora controllato"
+
+#: wp-plugin-health-check.php:741
+msgid "Gepflegt"
+msgstr "Mantenuto"
+
+#: wp-plugin-health-check.php:742
+msgid "Externe Quelle"
+msgstr "Fonte esterna"
+
+#: wp-plugin-health-check.php:743
+msgid "Prüfen"
+msgstr "Verificare"
+
+#: wp-plugin-health-check.php:744
+msgid "Handlungsbedarf"
+msgstr "Azione necessaria"
+
+#: wp-plugin-health-check.php:756
+msgid "Update: %s"
+msgstr "Aggiornamento: %s"
+
+#: wp-plugin-health-check.php:821
+msgid "Plugin-Zustandsprüfung"
+msgstr "Controllo stato plugin"
+
+#: wp-plugin-health-check.php:822
+msgid "Plugin-Zustand"
+msgstr "Stato plugin"
+
+#: wp-plugin-health-check.php:888
+msgid "Prüfung abgeschlossen."
+msgstr "Controllo completato."
+
+#: wp-plugin-health-check.php:903
+msgid "Einstellungen gespeichert."
+msgstr "Impostazioni salvate."
+
+#: wp-plugin-health-check.php:910
+msgid ""
+"Folgende E-Mail-Adresse(n) waren ungültig und wurden nicht übernommen: %s"
+msgstr ""
+"I seguenti indirizzi email non erano validi e non sono stati salvati: %s"
+
+#: wp-plugin-health-check.php:922
+msgid "Jetzt prüfen"
+msgstr "Controlla ora"
+
+#: wp-plugin-health-check.php:925
+msgid "Letzte Prüfung:"
+msgstr "Ultimo controllo:"
+
+#: wp-plugin-health-check.php:928
+msgid "automatisch"
+msgstr "automatica"
+
+#: wp-plugin-health-check.php:928
+msgid "manuell"
+msgstr "manuale"
+
+#: wp-plugin-health-check.php:943
+msgid ""
+"Noch keine Daten. Der erste Durchlauf startet automatisch im Hintergrund, "
+"sobald WordPress das nächste Mal Cron-Aufgaben ausführt (in der Regel binnen"
+" weniger Minuten). Alternativ kannst du ihn mit „Jetzt prüfen\" sofort "
+"starten."
+msgstr ""
+"Ancora nessun dato. La prima verifica parte automaticamente in background "
+"non appena WordPress esegue le attività pianificate (di solito entro pochi "
+"minuti). In alternativa puoi avviarla subito con «Controlla ora»."
+
+#: wp-plugin-health-check.php:945
+msgid ""
+"Noch keine Daten. Der erste Durchlauf ruft für jedes installierte Plugin "
+"einmal die WordPress.org-API auf und kann je nach Anzahl eine halbe bis zwei"
+" Minuten dauern."
+msgstr ""
+"Ancora nessun dato. La prima esecuzione richiama l'API di WordPress.org una "
+"volta per ogni plugin installato e può richiedere da trenta secondi a due "
+"minuti, a seconda del numero di plugin."
+
+#: wp-plugin-health-check.php:959
+msgid "Warnung ab"
+msgstr "Avviso dopo"
+
+#: wp-plugin-health-check.php:962
+msgid "Monate ohne Update"
+msgstr "mesi senza aggiornamento"
+
+#: wp-plugin-health-check.php:966
+msgid "Handlungsbedarf ab"
+msgstr "Azione necessaria dopo"
+
+#: wp-plugin-health-check.php:973
+msgid "Automatische Prüfung"
+msgstr "Verifica automatica"
+
+#: wp-plugin-health-check.php:977
+msgid "Installierte Plugins automatisch im Hintergrund prüfen"
+msgstr "Verifica automaticamente i plugin installati in background"
+
+#: wp-plugin-health-check.php:980
+msgid "Abstand:"
+msgstr "Intervallo:"
+
+#: wp-plugin-health-check.php:990
+msgid ""
+"Der erste Durchlauf startet nach der Einrichtung von selbst, danach läuft "
+"die Prüfung im gewählten Abstand über WP-Cron."
+msgstr ""
+"La prima verifica parte da sola dopo la configurazione; poi la verifica "
+"viene eseguita all’intervallo scelto tramite WP-Cron."
+
+#: wp-plugin-health-check.php:996
+msgid "E-Mail-Benachrichtigung"
+msgstr "Notifica via email"
+
+#: wp-plugin-health-check.php:1000
+msgid "Bei Handlungsbedarf per E-Mail benachrichtigen"
+msgstr "Invia un’e-mail quando è richiesta un’azione"
+
+#: wp-plugin-health-check.php:1003
+msgid "name@example.com, name2@example.com"
+msgstr "nome@example.com, nome2@example.com"
+
+#: wp-plugin-health-check.php:1005
+msgid "Empfänger"
+msgstr "Destinatari"
+
+#: wp-plugin-health-check.php:1010
+msgid "Nur mailen, wenn neue Befunde hinzugekommen sind"
+msgstr "Invia l’e-mail solo se ci sono nuovi riscontri"
+
+#: wp-plugin-health-check.php:1014
+msgid "Mehrere Adressen durch Komma trennen."
+msgstr "Separare più indirizzi con una virgola."
+
+#: wp-plugin-health-check.php:1015
+msgid ""
+"Die Mail geht nur raus, wenn tatsächlich etwas als „Handlungsbedarf\" "
+"eingestuft wurde."
+msgstr ""
+"L'email viene inviata solo se qualcosa è stato effettivamente classificato "
+"come «Azione necessaria»."
+
+#: wp-plugin-health-check.php:1016
+msgid "Sie wird nach einer automatischen Prüfung verschickt."
+msgstr "Viene inviata dopo una verifica automatica."
+
+#: wp-plugin-health-check.php:1021
+msgid "Einstellungen speichern"
+msgstr "Salva impostazioni"
+
+#: wp-plugin-health-check.php:1024
+msgid "Zur Einordnung der Befunde"
+msgstr "Come interpretare i risultati"
+
+#: wp-plugin-health-check.php:1030
+msgid ""
+"Der Wert „Getestet bis\" stammt aus dem Header %1$s der %2$s. Er wird vom "
+"Plugin-Autor selbst gepflegt und von niemandem überprüft — die Zahl lässt "
+"sich hochsetzen, ohne eine Zeile Code zu ändern. Ein Befund dazu ist also "
+"ein Hinweis, kein Beweis. Im Zweifel sagt das Datum des letzten Updates mehr"
+" über den Pflegezustand aus."
+msgstr ""
+"Il valore «Testato fino a» proviene dall'intestazione %1$s del file %2$s. "
+"Viene mantenuto dall'autore del plugin stesso e non è verificato da nessuno "
+"— il numero può essere aumentato senza modificare una sola riga di codice. "
+"Un rilievo su questo valore è quindi un indizio, non una prova. In caso di "
+"dubbio, la data dell'ultimo aggiornamento dice di più sullo stato di "
+"manutenzione."
+
+#: wp-plugin-health-check.php:1056
+msgid "Letzter automatischer Lauf: %s."
+msgstr "Ultima esecuzione automatica: %s."
+
+#: wp-plugin-health-check.php:1059
+msgid "Nächster Lauf: %s."
+msgstr "Prossima esecuzione: %s."
+
+#: wp-plugin-health-check.php:1070
+msgid ""
+"Achtung: WP-Cron scheint auf dieser Website nicht zuverlässig zu laufen "
+"(deaktiviert oder Lauf überfällig). Ohne System-Cron, der wp-cron.php "
+"regelmäßig aufruft, findet die automatische Prüfung nur statt, wenn die "
+"Seite besucht wird."
+msgstr ""
+"Attenzione: WP-Cron sembra non funzionare in modo affidabile su questo sito "
+"(disattivato o esecuzione in ritardo). Senza un cron di sistema che richiami"
+" regolarmente wp-cron.php, la verifica automatica avviene solo quando il "
+"sito viene visitato."
+
+#: wp-plugin-health-check.php:1080
+msgid "Prüfung wird vorbereitet …"
+msgstr "Preparazione della verifica …"
+
+#: wp-plugin-health-check.php:1081
+msgid "Prüfe %1$d von %2$d: %3$s"
+msgstr "Verifica %1$d di %2$d: %3$s"
+
+#: wp-plugin-health-check.php:1082
+msgid "Bericht wird gespeichert …"
+msgstr "Salvataggio del report …"
+
+#: wp-plugin-health-check.php:1083
+msgid "Die Prüfung wurde abgebrochen:"
+msgstr "La verifica è stata interrotta:"
+
+#: wp-plugin-health-check.php:1172
+msgid "Plugin"
+msgstr "Plugin"
+
+#: wp-plugin-health-check.php:1173
+msgid "Version"
+msgstr "Versione"
+
+#: wp-plugin-health-check.php:1174
+msgid "Letztes Update"
+msgstr "Ultimo aggiornamento"
+
+#: wp-plugin-health-check.php:1175
+msgid "Getestet bis"
+msgstr "Testato fino a"
+
+#: wp-plugin-health-check.php:1177
+msgid "Befund"
+msgstr "Rilievo"
+
+#: wp-plugin-health-check.php:1186
+msgid "inaktiv"
+msgstr "inattivo"
+
+#: wp-plugin-health-check.php:1209
+msgid "Geprüft gegen WordPress %s."
+msgstr "Verificato rispetto a WordPress %s."
+
+#: wp-plugin-health-check.php:1210
+msgid ""
+"„Externe Quelle\" heißt, dass das Plugin im Verzeichnis nicht gefunden wurde"
+" und WordPress es auch nie von dort bezogen hat — bei Premium-Plugins der "
+"Normalfall."
+msgstr ""
+"«Fonte esterna» significa che il plugin non è stato trovato nella directory "
+"e che WordPress non l'ha mai scaricato da lì — normale per i plugin premium."

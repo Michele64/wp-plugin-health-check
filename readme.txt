@@ -4,7 +4,7 @@ Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.14
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Die Plugin-Zustandsprüfung durchsucht bei jedem Prüflauf alle installierten Pl
 * Plugins, die seit vielen Monaten kein Update mehr erhalten haben
 * Plugins, die nur mit einer deutlich älteren WordPress-Version getestet wurden
 
-Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-Übersicht sowie auf einer eigenen Berichtsseite unter **Werkzeuge → Plugin-Zustand**. Die Schwellenwerte für "Prüfen" und "Handlungsbedarf" lassen sich frei einstellen. Die E-Mail-Benachrichtigung ist standardmäßig aktiv (monatlich) und lässt sich in den Einstellungen anpassen oder deaktivieren.
+Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-Übersicht sowie auf einer eigenen Berichtsseite unter **Werkzeuge → Plugin-Zustand**. Die Schwellenwerte für "Prüfen" und "Handlungsbedarf" lassen sich frei einstellen. Nach der Einrichtung prüft das Plugin von selbst: Der erste Durchlauf startet automatisch, danach läuft die Prüfung im eingestellten Abstand (täglich, wöchentlich oder monatlich) im Hintergrund. Die E-Mail-Benachrichtigung bei Handlungsbedarf ist standardmäßig aktiv und lässt sich in den Einstellungen anpassen oder deaktivieren.
 
 **Hinweis zum "Getestet bis"-Wert:** Dieser Wert wird vom jeweiligen Plugin-Autor selbst gepflegt und von niemandem überprüft. Ein Befund dazu ist ein Hinweis, kein Beweis — das Datum des letzten Updates sagt in der Regel mehr über den tatsächlichen Pflegezustand aus.
 
@@ -31,6 +31,18 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.2.0 =
+* Automatische Prüfung: Nach der Einrichtung prüft das Plugin jetzt selbstständig. Der erste Durchlauf startet kurz nach der Aktivierung von allein, danach läuft die Prüfung im eingestellten Abstand (täglich, wöchentlich oder monatlich; Standard: wöchentlich). Die automatische Prüfung ist jetzt eine eigene Einstellung und nicht mehr an die E-Mail-Benachrichtigung gekoppelt.
+* Der Bericht wird jetzt dauerhaft gespeichert statt nach einer Woche zu verfallen — bisher war er bei monatlicher Prüfung in drei von vier Wochen leer.
+* Der Zeitplan repariert sich selbst: Fehlt der Cron-Eintrag oder passt er nicht zu den Einstellungen, wird er beim nächsten Aufruf des Dashboards neu angelegt (auch nach einem Update über den Update-Checker, bei dem das Plugin nicht neu aktiviert wird).
+* E-Mail: Neue Option „Nur mailen, wenn neue Befunde hinzugekommen sind" (Standard: an), damit tägliche oder wöchentliche Prüfungen nicht jedes Mal dieselbe Mail verschicken.
+* Einstellungsseite zeigt letzten und nächsten automatischen Lauf und warnt, wenn WP-Cron nicht zuverlässig läuft.
+* „Jetzt prüfen" zeigt jetzt eine Fortschrittsanzeige (Plugin für Plugin); ohne JavaScript bleibt das normale Formular als Rückfall.
+* Prüfläufe sperren sich gegenseitig, damit Cron und manueller Lauf nicht gleichzeitig prüfen.
+* Beim Löschen des Plugins werden alle gespeicherten Daten entfernt (uninstall.php).
+* Übersetzungen für die neuen Texte (en, da, it, fr) ergänzt; die .po-Quelldateien liegen jetzt bei.
+* bump-version.sh setzt die Version jetzt auch in den readme-{locale}.txt.
 
 = 1.1.14 =
 * Das "Details anzeigen"-Popup (Beschreibung, Installation, Changelog, Upgrade-Hinweise) wird jetzt ebenfalls lokalisiert, statt immer die deutsche readme.txt zu zeigen. Dafür liegt je unterstützter Sprache eine eigene readme-{locale}.txt im selben Format bei, die der Update-Checker automatisch passend zur Website-Sprache einliest. Außerdem wird jetzt auch die kurze Beschreibung unter dem Plugin-Namen in der Plugin-Liste übersetzt.
@@ -79,6 +91,9 @@ Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlich
 Frühere Versionshinweise (vor dem Umzug auf GitHub) sind nicht mehr im Detail dokumentiert. Ältere Commits sind im [GitHub-Commit-Verlauf](https://github.com/Michele64/wp-plugin-health-check/commits/main) nachvollziehbar.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Das Plugin prüft nach der Einrichtung jetzt selbstständig (Standard: wöchentlich, Erstlauf automatisch). Bestehende Installationen behalten ihr bisheriges Verhalten: war die E-Mail-Benachrichtigung aus, bleibt auch die automatische Prüfung aus — sie lässt sich unter Werkzeuge → Plugin-Zustand → Einstellungen aktivieren.
 
 = 1.1.13 =
 Ergänzt Übersetzungen für Dänisch, Italienisch und Französisch. Kein Handlungsbedarf.

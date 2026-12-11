@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.14
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Vérifie toutes les extensions installées par rapport à l'annuaire WordPress.o
 * Les extensions n'ayant reçu aucune mise à jour depuis de nombreux mois
 * Les extensions testées uniquement avec une version de WordPress nettement plus ancienne
 
-Les résultats apparaissent directement dans une colonne supplémentaire de la liste standard des extensions, ainsi que sur une page de rapport dédiée sous **Outils → État des extensions**. Les seuils pour « À vérifier » et « Action requise » sont librement configurables. La notification par e-mail est activée par défaut (mensuelle) et peut être ajustée ou désactivée dans les réglages.
+Les résultats apparaissent directement dans une colonne supplémentaire de la liste standard des extensions, ainsi que sur une page de rapport dédiée sous **Outils → État des extensions**. Les seuils pour « À vérifier » et « Action requise » sont librement configurables. Après la configuration, l'extension vérifie d'elle-même : le premier passage démarre automatiquement, puis la vérification s'exécute en arrière-plan à l'intervalle choisi (quotidien, hebdomadaire ou mensuel). La notification par e-mail en cas d'action requise est activée par défaut et peut être ajustée ou désactivée dans les réglages.
 
 **Remarque sur la valeur « Testé jusqu'à » :** cette valeur est renseignée par l'auteur de l'extension lui-même et n'est vérifiée par personne d'autre. Un constat basé sur cette valeur est donc un indice, pas une preuve — la date de la dernière mise à jour en dit généralement plus long sur l'état réel de maintenance.
 
@@ -31,6 +31,18 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.2.0 =
+* Vérification automatique : après la configuration, l'extension vérifie désormais d'elle-même. Le premier passage démarre automatiquement peu après l'activation, puis la vérification s'exécute à l'intervalle choisi (quotidien, hebdomadaire ou mensuel ; par défaut : hebdomadaire). La vérification automatique est désormais un réglage distinct et n'est plus liée à la notification par e-mail.
+* Le rapport est désormais conservé de façon permanente au lieu d'expirer après une semaine — auparavant, avec une vérification mensuelle, le rapport était vide trois semaines sur quatre.
+* Le planning se répare tout seul : si l'entrée cron manque ou ne correspond pas aux réglages, elle est recréée à la prochaine visite du tableau de bord (y compris après une mise à jour via le vérificateur de mises à jour, où l'extension n'est pas réactivée).
+* E-mail : nouvelle option « N'envoyer un e-mail que si de nouveaux constats sont apparus » (par défaut : activée), afin que les vérifications quotidiennes ou hebdomadaires n'envoient pas chaque fois le même e-mail.
+* La page de réglages affiche le dernier et le prochain passage automatique et avertit lorsque WP-Cron ne fonctionne pas de façon fiable.
+* « Vérifier maintenant » affiche désormais une barre de progression (extension par extension) ; sans JavaScript, le formulaire habituel sert de solution de repli.
+* Les vérifications se verrouillent mutuellement afin que le cron et un passage manuel ne vérifient jamais en même temps.
+* Toutes les données enregistrées sont supprimées lors de la suppression de l'extension (uninstall.php).
+* Traductions des nouveaux textes (en, da, it, fr) ajoutées ; les fichiers sources .po sont désormais fournis.
+* bump-version.sh renseigne désormais aussi la version dans les fichiers readme-{locale}.txt.
 
 = 1.1.14 =
 * La fenêtre « Afficher les détails » (Description, Installation, Changelog, Avis de mise à jour) est désormais aussi localisée, au lieu d'afficher systématiquement le readme.txt allemand. Un fichier readme-{locale}.txt au même format est fourni pour chaque langue prise en charge et est utilisé automatiquement selon la langue du site. La courte description sous le nom de l'extension dans la liste des extensions est également traduite désormais.
@@ -79,6 +91,9 @@ Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub �
 Les notes de version antérieures (avant le passage à GitHub) ne sont plus documentées en détail. Les anciens commits sont consultables dans l'[historique des commits GitHub](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Après la configuration, l'extension vérifie désormais d'elle-même (par défaut : hebdomadaire, premier passage automatique). Les installations existantes conservent leur comportement antérieur : si la notification par e-mail était désactivée, la vérification automatique le reste aussi — elle s'active sous Outils → État des extensions → Réglages.
 
 = 1.1.13 =
 Ajoute les traductions danoise, italienne et française. Aucune action requise.

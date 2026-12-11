@@ -3,7 +3,7 @@
  * Plugin Name:       Plugin-Zustandsprüfung
  * Plugin URI:        https://chesi.net/
  * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.1.14
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -67,9 +67,19 @@ if ( file_exists( __DIR__ . '/vendor/plugin-update-checker/plugin-update-checker
 
 final class PZP_Plugin_Health {
 
+	/** Bis 1.1.x: Bericht als Transient (verfiel nach einer Woche). Nur noch zum Übernehmen. */
 	const TRANSIENT = 'pzp_report';
 	const OPTION    = 'pzp_settings';
-	const CRON_HOOK = 'pzp_weekly_scan';
+	/** Ab 1.2.0: Bericht dauerhaft als Option, damit er auch bei monatlicher Prüfung nicht verfällt. */
+	const REPORT_OPTION = 'pzp_report_data';
+	const STATE_OPTION  = 'pzp_state';
+	const CRON_HOOK     = 'pzp_weekly_scan';
+	/** Einmaliger Erstlauf kurz nach der Einrichtung. */
+	const INITIAL_HOOK  = 'pzp_initial_scan';
+	/** Zwischenstand der schrittweisen Prüfung mit Fortschrittsanzeige. */
+	const PARTIAL       = 'pzp_scan_partial';
+	/** Verhindert, dass Cron und manueller Lauf gleichzeitig prüfen. */
+	const LOCK          = 'pzp_scan_lock';
 	const CAP       = 'activate_plugins';
 	const SLUG      = 'plugin-zustandspruefung';
 	const TD        = 'wp-plugin-health-check';
@@ -117,6 +127,15 @@ final class PZP_Plugin_Health {
 
 		add_filter( 'cron_schedules', array( $this, 'add_cron_interval' ) );
 		add_action( self::CRON_HOOK, array( $this, 'run_cron_scan' ) );
+		add_action( self::INITIAL_HOOK, array( $this, 'run_cron_scan' ) );
+
+		// Migration und Selbstheilung des Zeitplans (siehe maybe_upgrade()).
+		add_action( 'admin_init', array( $this, 'maybe_upgrade' ) );
+
+		// Schrittweise Prüfung mit Fortschrittsanzeige.
+		add_action( 'wp_ajax_pzp_scan_start', array( $this, 'ajax_scan_start' ) );
+		add_action( 'wp_ajax_pzp_scan_step', array( $this, 'ajax_scan_step' ) );
+		add_action( 'wp_ajax_pzp_scan_finish', array( $this, 'ajax_scan_finish' ) );
 	}
 
 	/**
@@ -161,14 +180,52 @@ final class PZP_Plugin_Health {
 	 * ------------------------------------------------------------------ */
 
 	public function settings() {
+		$stored = get_option( self::OPTION, array() );
+		$stored = is_array( $stored ) ? $stored : array();
+
+		// Einstellungen aus Version < 1.2.0: Die automatische Prüfung hing damals
+		// am E-Mail-Haken und nutzte dessen Intervall. Das Verhalten bleibt
+		// erhalten, bis es auf der Einstellungsseite geändert wird.
+		if ( $stored && ! isset( $stored['auto_scan'] ) ) {
+			$stored['auto_scan'] = empty( $stored['email_notify'] ) ? 0 : 1;
+			if ( isset( $stored['email_frequency'] ) ) {
+				$stored['scan_frequency'] = $stored['email_frequency'];
+			}
+		}
+
 		$defaults = array(
-			'stale_months'  => 24,
-			'notice_months' => 12,
+			'stale_months'    => 24,
+			'notice_months'   => 12,
+			'auto_scan'       => 1,
+			'scan_frequency'  => 'weekly',
 			'email_notify'    => 1,
-			'email_frequency' => 'monthly',
+			'email_only_new'  => 1,
 			'email_to'        => get_option( 'admin_email' ),
 		);
-		return wp_parse_args( (array) get_option( self::OPTION, array() ), $defaults );
+
+		$settings = wp_parse_args( $stored, $defaults );
+
+		if ( ! array_key_exists( $settings['scan_frequency'], $this->frequencies() ) ) {
+			$settings['scan_frequency'] = 'weekly';
+		}
+
+		return $settings;
+	}
+
+	/** Interner Zustand (Version, letzter Auto-Lauf, bereits gemeldete Plugins). */
+	private function state() {
+		return wp_parse_args(
+			(array) get_option( self::STATE_OPTION, array() ),
+			array(
+				'version'  => '',
+				'last_auto' => 0,
+				'notified' => array(),
+			)
+		);
+	}
+
+	private function update_state( array $patch ) {
+		update_option( self::STATE_OPTION, array_merge( $this->state(), $patch ), false );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -176,132 +233,245 @@ final class PZP_Plugin_Health {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Runs the scan and stores the result in a transient.
+	 * Runs the full scan in one go (cron and the non-JavaScript fallback)
+	 * and stores the result.
 	 * Calls the WordPress.org API once per plugin — with many plugins
-	 * this takes a while, so it never runs automatically on page load.
+	 * this takes a while, so it never runs on page load.
 	 *
-	 * @return array
+	 * @param string $source 'auto' (cron) or 'manual'.
+	 * @return array|null Null if another scan is already running.
 	 */
-	public function scan() {
+	public function scan( $source = 'manual' ) {
+		if ( get_transient( self::LOCK ) ) {
+			return null;
+		}
+		set_transient( self::LOCK, time(), 10 * MINUTE_IN_SECONDS );
+
+		@set_time_limit( 300 );
+
+		$context = $this->scan_context();
+		$report  = array();
+
+		foreach ( $this->installed_plugins() as $file => $data ) {
+			$report[ $file ] = $this->scan_item( $file, $data, $context );
+		}
+
+		$result = $this->save_report( $report, $source );
+
+		delete_transient( self::LOCK );
+
+		return $result;
+	}
+
+	private function installed_plugins() {
 		if ( ! function_exists( 'get_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
+		return get_plugins();
+	}
+
+	/** Data shared by all single-plugin checks of one scan. */
+	private function scan_context() {
 		if ( ! function_exists( 'plugins_api' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 		}
 
-		@set_time_limit( 300 );
+		return array(
+			'active'   => (array) get_option( 'active_plugins', array() ),
+			'known'    => $this->slugs_known_to_wporg(),
+			'settings' => $this->settings(),
+		);
+	}
 
-		$installed = get_plugins();
-		$active    = (array) get_option( 'active_plugins', array() );
-		$known     = $this->slugs_known_to_wporg();
-		$settings  = $this->settings();
-		$report    = array();
+	/**
+	 * Checks one plugin against the WordPress.org directory.
+	 *
+	 * @param string $file    Plugin file relative to the plugins directory.
+	 * @param array  $data    Plugin header data from get_plugins().
+	 * @param array  $context See scan_context().
+	 * @return array
+	 */
+	private function scan_item( $file, $data, $context ) {
+		$settings = $context['settings'];
+		$slug     = $this->slug_from_file( $file );
 
-		foreach ( $installed as $file => $data ) {
-			$slug = $this->slug_from_file( $file );
+		$item = array(
+			'file'         => $file,
+			'name'         => isset( $data['Name'] ) ? $data['Name'] : $file,
+			'slug'         => $slug,
+			'version'      => isset( $data['Version'] ) ? $data['Version'] : '',
+			'active'       => in_array( $file, $context['active'], true ),
+			'last_updated' => '',
+			'tested'       => '',
+			'in_repo'      => false,
+			'level'        => 'ok',
+			'messages'     => array(),
+		);
 
-			$item = array(
-				'file'         => $file,
-				'name'         => isset( $data['Name'] ) ? $data['Name'] : $file,
-				'slug'         => $slug,
-				'version'      => isset( $data['Version'] ) ? $data['Version'] : '',
-				'active'       => in_array( $file, $active, true ),
-				'last_updated' => '',
-				'tested'       => '',
-				'in_repo'      => false,
-				'level'        => 'ok',
-				'messages'     => array(),
-			);
+		$info = plugins_api(
+			'plugin_information',
+			array(
+				'slug'   => $slug,
+				'fields' => array(
+					'last_updated'      => true,
+					'tested'            => true,
+					'active_installs'   => true,
+					'sections'          => false,
+					'short_description' => false,
+					'banners'           => false,
+					'icons'             => false,
+					'screenshots'       => false,
+					'ratings'           => false,
+					'reviews'           => false,
+					'contributors'      => false,
+					'versions'          => false,
+					'tags'              => false,
+					'homepage'          => false,
+					'donate_link'       => false,
+				),
+			)
+		);
 
-			$info = plugins_api(
-				'plugin_information',
-				array(
-					'slug'   => $slug,
-					'fields' => array(
-						'last_updated'      => true,
-						'tested'            => true,
-						'active_installs'   => true,
-						'sections'          => false,
-						'short_description' => false,
-						'banners'           => false,
-						'icons'             => false,
-						'screenshots'       => false,
-						'ratings'           => false,
-						'reviews'           => false,
-						'contributors'      => false,
-						'versions'          => false,
-						'tags'              => false,
-						'homepage'          => false,
-						'donate_link'       => false,
-					),
-				)
-			);
-
-			if ( is_wp_error( $info ) ) {
-				if ( in_array( $file, $known, true ) ) {
-					// WordPress still recognizes the plugin as a directory plugin, but the API no longer does.
-					$this->flag( $item, 'kritisch', __( 'Nicht mehr im Verzeichnis abrufbar. Das Plugin wurde vermutlich geschlossen — als Grund kommen ein Rückzug durch den Autor, ein Richtlinienverstoß oder eine Sicherheitslücke infrage.', self::TD ) );
-				} else {
-					$this->flag( $item, 'info', __( 'Stammt nicht aus dem WordPress.org-Verzeichnis. Bei Premium-Plugins ist das normal; die Aktualität muss dann beim Anbieter geprüft werden.', self::TD ) );
-				}
-				$report[ $file ] = $item;
-				continue;
+		if ( is_wp_error( $info ) ) {
+			if ( in_array( $file, $context['known'], true ) ) {
+				// WordPress still recognizes the plugin as a directory plugin, but the API no longer does.
+				$this->flag( $item, 'kritisch', __( 'Nicht mehr im Verzeichnis abrufbar. Das Plugin wurde vermutlich geschlossen — als Grund kommen ein Rückzug durch den Autor, ein Richtlinienverstoß oder eine Sicherheitslücke infrage.', self::TD ) );
+			} else {
+				$this->flag( $item, 'info', __( 'Stammt nicht aus dem WordPress.org-Verzeichnis. Bei Premium-Plugins ist das normal; die Aktualität muss dann beim Anbieter geprüft werden.', self::TD ) );
 			}
+			return $item;
+		}
 
-			$item['in_repo']      = true;
-			$item['last_updated'] = isset( $info->last_updated ) ? $info->last_updated : '';
-			$item['tested']       = isset( $info->tested ) ? $info->tested : '';
+		$item['in_repo']      = true;
+		$item['last_updated'] = isset( $info->last_updated ) ? $info->last_updated : '';
+		$item['tested']       = isset( $info->tested ) ? $info->tested : '';
 
-			$months = $this->months_since( $item['last_updated'] );
+		$months = $this->months_since( $item['last_updated'] );
 
-			if ( null !== $months ) {
-				if ( $months >= (int) $settings['stale_months'] ) {
-					$this->flag(
-						$item,
-						'kritisch',
-						sprintf( __( 'Seit %d Monaten kein Update. Für ein Plugin auf einer produktiven Seite ist das ein Ersatzkandidat.', self::TD ), $months )
-					);
-				} elseif ( $months >= (int) $settings['notice_months'] ) {
-					$this->flag(
-						$item,
-						'warnung',
-						sprintf( __( 'Seit %d Monaten kein Update.', self::TD ), $months )
-					);
-				}
-			}
-
-			if ( $item['tested'] && version_compare( $item['tested'], $this->wp_major(), '<' ) ) {
+		if ( null !== $months ) {
+			if ( $months >= (int) $settings['stale_months'] ) {
+				$this->flag(
+					$item,
+					'kritisch',
+					sprintf( __( 'Seit %d Monaten kein Update. Für ein Plugin auf einer produktiven Seite ist das ein Ersatzkandidat.', self::TD ), $months )
+				);
+			} elseif ( $months >= (int) $settings['notice_months'] ) {
 				$this->flag(
 					$item,
 					'warnung',
-					sprintf(
-						__( 'Nur bis WordPress %1$s getestet, installiert ist %2$s.', self::TD ),
-						$item['tested'],
-						$this->wp_major()
-					)
+					sprintf( __( 'Seit %d Monaten kein Update.', self::TD ), $months )
 				);
 			}
-
-			$report[ $file ] = $item;
 		}
 
-		uasort( $report, array( $this, 'sort_by_severity' ) );
+		if ( $item['tested'] && version_compare( $item['tested'], $this->wp_major(), '<' ) ) {
+			$this->flag(
+				$item,
+				'warnung',
+				sprintf(
+					__( 'Nur bis WordPress %1$s getestet, installiert ist %2$s.', self::TD ),
+					$item['tested'],
+					$this->wp_major()
+				)
+			);
+		}
+
+		return $item;
+	}
+
+	/**
+	 * Sorts and stores a finished report. Stored as an option (not a
+	 * transient) so it survives until the next scan, however long the
+	 * interval is.
+	 */
+	private function save_report( array $items, $source ) {
+		uasort( $items, array( $this, 'sort_by_severity' ) );
 
 		$result = array(
 			'generated' => time(),
+			'source'    => 'auto' === $source ? 'auto' : 'manual',
 			'wp'        => $this->wp_major(),
-			'items'     => $report,
+			'items'     => $items,
 		);
 
-		set_transient( self::TRANSIENT, $result, WEEK_IN_SECONDS );
+		update_option( self::REPORT_OPTION, $result, false );
 
 		return $result;
 	}
 
 	public function get_report() {
-		$report = get_transient( self::TRANSIENT );
-		return is_array( $report ) ? $report : null;
+		$report = get_option( self::REPORT_OPTION, null );
+		if ( is_array( $report ) && isset( $report['items'] ) ) {
+			return $report;
+		}
+
+		// Bericht aus Version < 1.2.0, falls noch nicht übernommen.
+		$legacy = get_transient( self::TRANSIENT );
+		return is_array( $legacy ) ? $legacy : null;
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Schrittweise Prüfung (AJAX) mit Fortschrittsanzeige
+	 * ------------------------------------------------------------------ */
+
+	private function ajax_guard() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_send_json_error( array( 'message' => __( 'Keine Berechtigung.', self::TD ) ), 403 );
+		}
+		check_ajax_referer( 'pzp_scan', 'nonce' );
+	}
+
+	public function ajax_scan_start() {
+		$this->ajax_guard();
+
+		delete_transient( self::PARTIAL );
+		set_transient( self::PARTIAL, array(), HOUR_IN_SECONDS );
+
+		$plugins = array();
+		foreach ( $this->installed_plugins() as $file => $data ) {
+			$plugins[] = array(
+				'file' => $file,
+				'name' => isset( $data['Name'] ) ? $data['Name'] : $file,
+			);
+		}
+
+		wp_send_json_success( array( 'plugins' => $plugins ) );
+	}
+
+	public function ajax_scan_step() {
+		$this->ajax_guard();
+
+		@set_time_limit( 120 );
+
+		$file      = isset( $_POST['file'] ) ? sanitize_text_field( wp_unslash( $_POST['file'] ) ) : '';
+		$installed = $this->installed_plugins();
+
+		if ( '' === $file || ! isset( $installed[ $file ] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unbekanntes Plugin.', self::TD ) ) );
+		}
+
+		$partial          = (array) get_transient( self::PARTIAL );
+		$partial[ $file ] = $this->scan_item( $file, $installed[ $file ], $this->scan_context() );
+		set_transient( self::PARTIAL, $partial, HOUR_IN_SECONDS );
+
+		wp_send_json_success( array( 'level' => $partial[ $file ]['level'] ) );
+	}
+
+	public function ajax_scan_finish() {
+		$this->ajax_guard();
+
+		$partial = (array) get_transient( self::PARTIAL );
+		delete_transient( self::PARTIAL );
+
+		// Nur Plugins übernehmen, die es noch gibt.
+		$items = array_intersect_key( $partial, $this->installed_plugins() );
+		$this->save_report( $items, 'manual' );
+
+		wp_send_json_success(
+			array(
+				'redirect' => add_query_arg( 'pzp_scanned', (string) time(), admin_url( 'tools.php?page=' . self::SLUG ) ),
+			)
+		);
 	}
 
 	/**
@@ -405,8 +575,22 @@ final class PZP_Plugin_Health {
 	 * Cron
 	 * ------------------------------------------------------------------ */
 
+	/**
+	 * Wird vom Cron aufgerufen (regelmäßig und einmalig als Erstlauf):
+	 * prüft alle Plugins und benachrichtigt bei Bedarf.
+	 */
 	public function run_cron_scan() {
-		$result   = $this->scan();
+		$result = $this->scan( 'auto' );
+
+		if ( null === $result ) {
+			return; // Es läuft bereits eine Prüfung.
+		}
+
+		$this->update_state( array( 'last_auto' => time() ) );
+		$this->maybe_notify( $result );
+	}
+
+	private function maybe_notify( $result ) {
 		$settings = $this->settings();
 
 		if ( empty( $settings['email_notify'] ) ) {
@@ -420,20 +604,92 @@ final class PZP_Plugin_Health {
 			}
 		);
 
+		$state = $this->state();
+
 		if ( ! $critical ) {
+			// Nichts mehr offen: Merkliste leeren, damit ein erneuter Befund wieder gemeldet wird.
+			if ( $state['notified'] ) {
+				$this->update_state( array( 'notified' => array() ) );
+			}
+			return;
+		}
+
+		$new = array_diff( array_keys( $critical ), (array) $state['notified'] );
+
+		if ( ! empty( $settings['email_only_new'] ) && ! $new ) {
 			return;
 		}
 
 		$lines = array();
-		foreach ( $critical as $item ) {
+		foreach ( $critical as $file => $item ) {
 			$lines[] = sprintf( '- %s (%s)', $item['name'], implode( ' ', $item['messages'] ) );
 		}
 
-		wp_mail(
+		$sent = wp_mail(
 			$settings['email_to'],
 			sprintf( __( '[%1$s] %2$d Plugins brauchen Aufmerksamkeit', self::TD ), wp_specialchars_decode( get_bloginfo( 'name' ) ), count( $critical ) ),
 			implode( "\n", $lines ) . "\n\n" . admin_url( 'tools.php?page=' . self::SLUG )
 		);
+
+		if ( $sent ) {
+			$this->update_state( array( 'notified' => array_keys( $critical ) ) );
+		}
+	}
+
+	/**
+	 * Übernimmt Altdaten nach einem Update und stellt sicher, dass der
+	 * Zeitplan zu den Einstellungen passt. Läuft im Admin-Bereich; ist ein
+	 * Plugin-Update per Update-Checker eingespielt worden (ohne erneute
+	 * Aktivierung), greift das hier beim nächsten Aufruf des Dashboards.
+	 */
+	public function maybe_upgrade() {
+		$state = $this->state();
+
+		if ( self::version() !== $state['version'] ) {
+			$legacy = get_transient( self::TRANSIENT );
+			if ( is_array( $legacy ) && false === get_option( self::REPORT_OPTION, false ) ) {
+				update_option( self::REPORT_OPTION, $legacy, false );
+			}
+			delete_transient( self::TRANSIENT );
+			$this->update_state( array( 'version' => self::version() ) );
+		}
+
+		$this->ensure_schedule();
+	}
+
+	/**
+	 * Bringt den Cron in Einklang mit den Einstellungen:
+	 *  - automatische Prüfung aus  -> alles abräumen
+	 *  - Intervall fehlt/falsch    -> neu planen
+	 *  - noch nie geprüft          -> einmaligen Erstlauf einplanen
+	 * Ist idempotent und billig, daher gefahrlos bei jedem Admin-Aufruf.
+	 */
+	private function ensure_schedule() {
+		$settings = $this->settings();
+
+		if ( empty( $settings['auto_scan'] ) ) {
+			wp_clear_scheduled_hook( self::CRON_HOOK );
+			wp_clear_scheduled_hook( self::INITIAL_HOOK );
+			return;
+		}
+
+		$wanted = 'pzp_' . $settings['scan_frequency'];
+
+		if ( ! wp_next_scheduled( self::CRON_HOOK ) || wp_get_schedule( self::CRON_HOOK ) !== $wanted ) {
+			wp_clear_scheduled_hook( self::CRON_HOOK );
+
+			// Nicht sofort losrennen, wenn gerade erst geprüft wurde.
+			$schedules = wp_get_schedules();
+			$interval  = isset( $schedules[ $wanted ]['interval'] ) ? (int) $schedules[ $wanted ]['interval'] : WEEK_IN_SECONDS;
+			$report    = $this->get_report();
+			$due       = $report ? (int) $report['generated'] + $interval : 0;
+
+			wp_schedule_event( max( time() + 5 * MINUTE_IN_SECONDS, $due ), $wanted, self::CRON_HOOK );
+		}
+
+		if ( ! $this->get_report() && ! wp_next_scheduled( self::INITIAL_HOOK ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::INITIAL_HOOK );
+		}
 	}
 
 	/* ---------------------------------------------------------------------
@@ -578,13 +834,13 @@ final class PZP_Plugin_Health {
 		check_admin_referer( 'pzp_action' );
 
 		if ( 'scan' === $_POST['pzp_action'] ) {
-			$this->scan();
+			$this->scan( 'manual' );
 			// Zeitstempel statt fixem '1', damit die Redirect-URL bei jedem
 			// Scan eindeutig ist -- sonst hält der Browser die zuletzt für
 			// diese (sonst identische) URL gemerkte Scrollposition fest.
 			$redirect = add_query_arg( 'pzp_scanned', (string) time(), admin_url( 'tools.php?page=' . self::SLUG ) );
 		} else {
-			$frequency = sanitize_key( wp_unslash( $_POST['email_frequency'] ?? 'monthly' ) );
+			$frequency = sanitize_key( wp_unslash( $_POST['scan_frequency'] ?? 'weekly' ) );
 			if ( ! array_key_exists( $frequency, $this->frequencies() ) ) {
 				$frequency = 'weekly';
 			}
@@ -598,12 +854,14 @@ final class PZP_Plugin_Health {
 			$settings = array(
 				'stale_months'    => max( 1, absint( $_POST['stale_months'] ?? 24 ) ),
 				'notice_months'   => max( 1, absint( $_POST['notice_months'] ?? 12 ) ),
+				'auto_scan'       => empty( $_POST['auto_scan'] ) ? 0 : 1,
+				'scan_frequency'  => $frequency,
 				'email_notify'    => empty( $_POST['email_notify'] ) ? 0 : 1,
-				'email_frequency' => $frequency,
+				'email_only_new'  => empty( $_POST['email_only_new'] ) ? 0 : 1,
 				'email_to'        => $email_to,
 			);
 			update_option( self::OPTION, $settings );
-			$this->sync_cron( $settings );
+			$this->ensure_schedule();
 			$redirect = add_query_arg( 'pzp_saved', '1', admin_url( 'tools.php?page=' . self::SLUG ) );
 			if ( $email_invalid ) {
 				$redirect = add_query_arg( 'pzp_email_invalid', rawurlencode( implode( ', ', $email_invalid ) ), $redirect );
@@ -613,30 +871,6 @@ final class PZP_Plugin_Health {
 
 		wp_safe_redirect( $redirect );
 		exit;
-	}
-
-	private function sync_cron( $settings ) {
-		$scheduled = wp_next_scheduled( self::CRON_HOOK );
-
-		if ( empty( $settings['email_notify'] ) ) {
-			if ( $scheduled ) {
-				wp_clear_scheduled_hook( self::CRON_HOOK );
-			}
-			return;
-		}
-
-		$wanted = 'pzp_' . $settings['email_frequency'];
-
-		// Already scheduled with the desired interval: nothing to do.
-		if ( $scheduled && wp_get_schedule( self::CRON_HOOK ) === $wanted ) {
-			return;
-		}
-
-		if ( $scheduled ) {
-			wp_clear_scheduled_hook( self::CRON_HOOK );
-		}
-
-		wp_schedule_event( time() + HOUR_IN_SECONDS, $wanted, self::CRON_HOOK );
 	}
 
 	public function render_page() {
@@ -682,7 +916,7 @@ final class PZP_Plugin_Health {
 				<?php endif; ?>
 			<?php endif; ?>
 
-			<form method="post" style="margin:1em 0">
+			<form method="post" id="pzp-scan-form" style="margin:1em 0">
 				<?php wp_nonce_field( 'pzp_action' ); ?>
 				<input type="hidden" name="pzp_action" value="scan">
 				<?php submit_button( __( 'Jetzt prüfen', self::TD ), 'primary', 'submit', false ); ?>
@@ -690,12 +924,28 @@ final class PZP_Plugin_Health {
 					<span class="description" style="margin-left:1em">
 						<?php esc_html_e( 'Letzte Prüfung:', self::TD ); ?>
 						<?php echo esc_html( date_i18n( 'j. F Y, H:i', $report['generated'] ) ); ?>
+						<?php if ( ! empty( $report['source'] ) ) : ?>
+							(<?php echo 'auto' === $report['source'] ? esc_html__( 'automatisch', self::TD ) : esc_html__( 'manuell', self::TD ); ?>)
+						<?php endif; ?>
 					</span>
 				<?php endif; ?>
 			</form>
 
+			<div id="pzp-progress-box" hidden style="max-width:46em;margin:0 0 1em">
+				<progress id="pzp-progress" value="0" max="1" style="width:100%"></progress>
+				<p id="pzp-progress-text" class="description" role="status" aria-live="polite"></p>
+			</div>
+
 			<?php if ( ! $report ) : ?>
-				<p><?php esc_html_e( 'Noch keine Daten. Der erste Durchlauf ruft für jedes installierte Plugin einmal die WordPress.org-API auf und kann je nach Anzahl eine halbe bis zwei Minuten dauern.', self::TD ); ?></p>
+				<p>
+					<?php
+					if ( $settings['auto_scan'] ) {
+						esc_html_e( 'Noch keine Daten. Der erste Durchlauf startet automatisch im Hintergrund, sobald WordPress das nächste Mal Cron-Aufgaben ausführt (in der Regel binnen weniger Minuten). Alternativ kannst du ihn mit „Jetzt prüfen" sofort starten.', self::TD );
+					} else {
+						esc_html_e( 'Noch keine Daten. Der erste Durchlauf ruft für jedes installierte Plugin einmal die WordPress.org-API auf und kann je nach Anzahl eine halbe bis zwei Minuten dauern.', self::TD );
+					}
+					?>
+				</p>
 			<?php else : ?>
 				<?php $this->render_table( $report ); ?>
 			<?php endif; ?>
@@ -720,30 +970,50 @@ final class PZP_Plugin_Health {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'E-Mail-Benachrichtigung', self::TD ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Automatische Prüfung', self::TD ); ?></th>
 						<td>
 							<label>
-								<input type="checkbox" name="email_notify" value="1" <?php checked( $settings['email_notify'], 1 ); ?>>
-								<?php esc_html_e( 'Automatisch prüfen und bei Handlungsbedarf benachrichtigen', self::TD ); ?>
+								<input type="checkbox" name="auto_scan" value="1" <?php checked( $settings['auto_scan'], 1 ); ?>>
+								<?php esc_html_e( 'Installierte Plugins automatisch im Hintergrund prüfen', self::TD ); ?>
 							</label>
 							<p>
-								<label for="email_frequency" class="screen-reader-text"><?php esc_html_e( 'Häufigkeit', self::TD ); ?></label>
-								<select name="email_frequency" id="email_frequency">
+								<label for="scan_frequency"><?php esc_html_e( 'Abstand:', self::TD ); ?></label>
+								<select name="scan_frequency" id="scan_frequency">
 									<?php foreach ( $this->frequencies() as $key => $label ) : ?>
-										<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $settings['email_frequency'], $key ); ?>>
+										<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $settings['scan_frequency'], $key ); ?>>
 											<?php echo esc_html( $label ); ?>
 										</option>
 									<?php endforeach; ?>
 								</select>
+							</p>
+							<p class="description">
+								<?php esc_html_e( 'Der erste Durchlauf startet nach der Einrichtung von selbst, danach läuft die Prüfung im gewählten Abstand über WP-Cron.', self::TD ); ?>
+							</p>
+							<?php $this->render_schedule_status( $settings ); ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'E-Mail-Benachrichtigung', self::TD ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="email_notify" value="1" <?php checked( $settings['email_notify'], 1 ); ?>>
+								<?php esc_html_e( 'Bei Handlungsbedarf per E-Mail benachrichtigen', self::TD ); ?>
+							</label>
+							<p>
 								<input type="text" name="email_to" class="regular-text" placeholder="<?php esc_attr_e( 'name@example.com, name2@example.com', self::TD ); ?>"
-									value="<?php echo esc_attr( $settings['email_to'] ); ?>">
+									value="<?php echo esc_attr( $settings['email_to'] ); ?>"
+									aria-label="<?php esc_attr_e( 'Empfänger', self::TD ); ?>">
+							</p>
+							<p>
+								<label>
+									<input type="checkbox" name="email_only_new" value="1" <?php checked( $settings['email_only_new'], 1 ); ?>>
+									<?php esc_html_e( 'Nur mailen, wenn neue Befunde hinzugekommen sind', self::TD ); ?>
+								</label>
 							</p>
 							<p class="description">
 								<?php esc_html_e( 'Mehrere Adressen durch Komma trennen.', self::TD ); ?>
 								<?php esc_html_e( 'Die Mail geht nur raus, wenn tatsächlich etwas als „Handlungsbedarf" eingestuft wurde.', self::TD ); ?>
-								<?php if ( $settings['email_notify'] && wp_next_scheduled( self::CRON_HOOK ) ) : ?>
-									<?php echo esc_html( sprintf( __( 'Nächster Lauf: %s.', self::TD ), date_i18n( 'j. F Y, H:i', wp_next_scheduled( self::CRON_HOOK ) ) ) ); ?>
-								<?php endif; ?>
+								<?php esc_html_e( 'Sie wird nach einer automatischen Prüfung verschickt.', self::TD ); ?>
 							</p>
 						</td>
 					</tr>
@@ -765,6 +1035,120 @@ final class PZP_Plugin_Health {
 				?>
 			</p>
 		</div>
+		<?php
+		$this->render_scan_script();
+	}
+
+	/**
+	 * Zeigt, wann zuletzt automatisch und wann als Nächstes geprüft wird,
+	 * und warnt, wenn der Cron offenbar nicht läuft.
+	 */
+	private function render_schedule_status( $settings ) {
+		if ( empty( $settings['auto_scan'] ) ) {
+			return;
+		}
+
+		$next  = wp_next_scheduled( self::CRON_HOOK );
+		$state = $this->state();
+		$bits  = array();
+
+		if ( $state['last_auto'] ) {
+			$bits[] = sprintf( __( 'Letzter automatischer Lauf: %s.', self::TD ), date_i18n( 'j. F Y, H:i', (int) $state['last_auto'] ) );
+		}
+		if ( $next ) {
+			$bits[] = sprintf( __( 'Nächster Lauf: %s.', self::TD ), date_i18n( 'j. F Y, H:i', $next ) );
+		}
+
+		if ( $bits ) {
+			echo '<p class="description">' . esc_html( implode( ' ', $bits ) ) . '</p>';
+		}
+
+		$cron_off = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
+		$overdue  = $next && $next < time() - DAY_IN_SECONDS;
+
+		if ( $cron_off || $overdue ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Achtung: WP-Cron scheint auf dieser Website nicht zuverlässig zu laufen (deaktiviert oder Lauf überfällig). Ohne System-Cron, der wp-cron.php regelmäßig aufruft, findet die automatische Prüfung nur statt, wenn die Seite besucht wird.', self::TD ) . '</p></div>';
+		}
+	}
+
+	/**
+	 * Fortschrittsanzeige für „Jetzt prüfen": prüft die Plugins einzeln per
+	 * AJAX. Ohne JavaScript greift das normale Formular als Fallback.
+	 */
+	private function render_scan_script() {
+		$strings = array(
+			'preparing' => __( 'Prüfung wird vorbereitet …', self::TD ),
+			'progress'  => __( 'Prüfe %1$d von %2$d: %3$s', self::TD ),
+			'finishing' => __( 'Bericht wird gespeichert …', self::TD ),
+			'error'     => __( 'Die Prüfung wurde abgebrochen:', self::TD ),
+		);
+		$config  = array(
+			'ajax'    => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'pzp_scan' ),
+			'strings' => $strings,
+		);
+		?>
+		<script>
+		( function () {
+			var cfg  = <?php echo wp_json_encode( $config ); ?>;
+			var form = document.getElementById( 'pzp-scan-form' );
+			if ( ! form || ! window.fetch ) { return; }
+
+			var box  = document.getElementById( 'pzp-progress-box' );
+			var bar  = document.getElementById( 'pzp-progress' );
+			var text = document.getElementById( 'pzp-progress-text' );
+			var btn  = form.querySelector( 'input[type=submit]' );
+
+			function call( action, extra ) {
+				var body = new URLSearchParams( { action: action, nonce: cfg.nonce } );
+				Object.keys( extra || {} ).forEach( function ( k ) { body.set( k, extra[ k ] ); } );
+				return fetch( cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body } )
+					.then( function ( r ) { return r.json(); } )
+					.then( function ( j ) {
+						if ( ! j || ! j.success ) {
+							throw new Error( j && j.data && j.data.message ? j.data.message : 'HTTP' );
+						}
+						return j.data;
+					} );
+			}
+
+			form.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				btn.disabled = true;
+				box.hidden   = false;
+				bar.removeAttribute( 'value' ); // unbestimmt, bis die Anzahl bekannt ist
+				text.textContent = cfg.strings.preparing;
+
+				call( 'pzp_scan_start' ).then( function ( data ) {
+					var list  = data.plugins;
+					var total = list.length;
+					bar.max   = Math.max( total, 1 );
+					bar.value = 0;
+
+					var chain = Promise.resolve();
+					list.forEach( function ( plugin, i ) {
+						chain = chain.then( function () {
+							text.textContent = cfg.strings.progress
+								.replace( '%1$d', i + 1 ).replace( '%2$d', total ).replace( '%3$s', plugin.name );
+							return call( 'pzp_scan_step', { file: plugin.file } ).then( function () {
+								bar.value = i + 1;
+							} );
+						} );
+					} );
+
+					return chain.then( function () {
+						text.textContent = cfg.strings.finishing;
+						return call( 'pzp_scan_finish' );
+					} );
+				} ).then( function ( data ) {
+					window.location.href = data.redirect;
+				} ).catch( function ( err ) {
+					text.textContent = cfg.strings.error + ' ' + err.message;
+					btn.disabled = false;
+				} );
+			} );
+		}() );
+		</script>
 		<?php
 	}
 
@@ -833,23 +1217,22 @@ final class PZP_Plugin_Health {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Richtet den Cron gleich bei der Aktivierung passend zu den (Standard-)
-	 * Einstellungen ein. Ohne das bliebe "email_notify" per Default zwar auf
-	 * 1 gesetzt, der eigentliche Cron würde aber erst beim ersten manuellen
-	 * Speichern der Einstellungsseite geplant — der Haken wäre also bei einer
-	 * frischen Installation angehakt, ohne dass tatsächlich etwas läuft.
+	 * Richtet den Zeitplan gleich bei der Aktivierung ein und plant den
+	 * Erstlauf, sodass nach der Ersteinrichtung ohne weiteres Zutun ein
+	 * Bericht entsteht und danach im gewählten Abstand automatisch geprüft wird.
 	 */
 	public static function activate() {
 		$instance = self::instance();
-		$instance->sync_cron( $instance->settings() );
+		$instance->ensure_schedule();
 	}
 
 	public static function deactivate() {
-		$scheduled = wp_next_scheduled( self::CRON_HOOK );
-		if ( $scheduled ) {
-			wp_unschedule_event( $scheduled, self::CRON_HOOK );
-		}
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_clear_scheduled_hook( self::INITIAL_HOOK );
 		delete_transient( self::TRANSIENT );
+		delete_transient( self::PARTIAL );
+		delete_transient( self::LOCK );
+		delete_option( self::REPORT_OPTION );
 	}
 }
 
