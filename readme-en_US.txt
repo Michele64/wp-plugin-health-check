@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Results show up directly as an extra column in the regular Plugins list, as well
 Updates are pulled automatically from the GitHub repository — no separate update server needed.
 
 == Changelog ==
+
+= 1.3.1 =
+* Slimmer release package: development files (version script, README.md, developer docs, .po/.pot source files) are no longer part of the download and therefore no longer end up on the websites. No functional changes.
 
 = 1.3.0 =
 * Configurable check time: time of day (default 03:00, in the site's time zone), plus the weekday for "weekly" and the day of the month (1–28) for "monthly". The schedule is now a single "next date" recalculated after every run instead of a fixed interval, so time, weekday and day of month are kept exactly (also across daylight saving changes).

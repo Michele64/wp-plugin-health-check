@@ -4,7 +4,7 @@ Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.3.1 =
+* Release-Paket verschlankt: Entwicklungsdateien (Versionsskript, README.md, Entwicklerdoku, .po/.pot-Quelldateien) sind nicht mehr im Download enthalten und landen damit nicht mehr auf den Websites. Keine Funktionsänderung.
 
 = 1.3.0 =
 * Prüfzeitpunkt einstellbar: Uhrzeit (Standard 03:00 Uhr, in der Zeitzone der Website), bei „wöchentlich" zusätzlich der Wochentag, bei „monatlich" der Tag im Monat (1–28). Der Zeitplan besteht jetzt aus einem einzelnen „nächsten Termin", der nach jedem Lauf neu berechnet wird, statt aus einem festen Intervall — so bleiben Uhrzeit, Wochentag und Monatstag exakt erhalten (auch bei Sommer-/Winterzeit).

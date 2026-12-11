@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.3.1 =
+* Slankere udgivelsespakke: Udviklingsfiler (versionsscript, README.md, udviklerdokumentation, .po/.pot-kildefiler) er ikke længere en del af downloaden og havner dermed ikke længere på webstederne. Ingen funktionsændringer.
 
 = 1.3.0 =
 * Kontroltidspunkt kan indstilles: klokkeslæt (standard 03:00, i webstedets tidszone), ved "ugentligt" desuden ugedagen og ved "månedligt" dagen i måneden (1–28). Tidsplanen består nu af én "næste dato", der genberegnes efter hver kørsel i stedet for et fast interval, så klokkeslæt, ugedag og dag i måneden overholdes præcist (også ved skift mellem sommer- og vintertid).

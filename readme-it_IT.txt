@@ -4,7 +4,7 @@ Tags: plugin, manutenzione, sicurezza, aggiornamenti
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard 
 Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — non è necessario alcun server di aggiornamento separato.
 
 == Changelog ==
+
+= 1.3.1 =
+* Pacchetto di rilascio più snello: i file di sviluppo (script di versione, README.md, documentazione per sviluppatori, file sorgente .po/.pot) non fanno più parte del download e quindi non finiscono più sui siti. Nessuna modifica funzionale.
 
 = 1.3.0 =
 * Orario della verifica configurabile: ora del giorno (predefinita 03:00, nel fuso orario del sito), con in più il giorno della settimana per "settimanale" e il giorno del mese (1–28) per "mensile". La pianificazione è ora un'unica "prossima data" ricalcolata dopo ogni esecuzione invece di un intervallo fisso, così orario, giorno della settimana e giorno del mese vengono rispettati esattamente (anche con il cambio ora legale/solare).

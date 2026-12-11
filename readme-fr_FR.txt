@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.3.1 =
+* Paquet de publication allégé : les fichiers de développement (script de version, README.md, documentation développeur, fichiers sources .po/.pot) ne font plus partie du téléchargement et n'atterrissent donc plus sur les sites. Aucune modification fonctionnelle.
 
 = 1.3.0 =
 * Heure de vérification configurable : heure du jour (par défaut 03:00, dans le fuseau horaire du site), plus le jour de la semaine pour « hebdomadaire » et le jour du mois (1–28) pour « mensuel ». Le planning est désormais une unique « prochaine date » recalculée après chaque passage au lieu d'un intervalle fixe, de sorte que l'heure, le jour de la semaine et le jour du mois sont respectés exactement (y compris lors des changements d'heure).
