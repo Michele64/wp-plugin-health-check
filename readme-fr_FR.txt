@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.3.0 =
+* Heure de vérification configurable : heure du jour (par défaut 03:00, dans le fuseau horaire du site), plus le jour de la semaine pour « hebdomadaire » et le jour du mois (1–28) pour « mensuel ». Le planning est désormais une unique « prochaine date » recalculée après chaque passage au lieu d'un intervalle fixe, de sorte que l'heure, le jour de la semaine et le jour du mois sont respectés exactement (y compris lors des changements d'heure).
+* Les installations existantes sont basculées vers la prochaine date selon les nouveaux réglages dès la première visite du tableau de bord (par défaut : lundi 03:00 pour « hebdomadaire »).
+* Les heures (« Dernière vérification », « Prochain passage ») s'affichent désormais dans le fuseau horaire du site ; auparavant, elles pouvaient être décalées de la différence de fuseau.
+* La prochaine date est planifiée avant le passage, de sorte que le planning est conservé même si un passage échoue ou est verrouillé.
 
 = 1.2.1 =
 * Compatibilité : « Tested up to » porté à WordPress 7.2 (7.2 est sortie le 8 décembre 2026). Aucune modification fonctionnelle.
@@ -94,6 +100,9 @@ Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub �
 Les notes de version antérieures (avant le passage à GitHub) ne sont plus documentées en détail. Les anciens commits sont consultables dans l'[historique des commits GitHub](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+La vérification automatique s'exécute désormais à une heure configurable (par défaut : le lundi à 03:00 pour « hebdomadaire »). La date est réinitialisée à la première visite du tableau de bord après la mise à jour ; réglable sous Outils → État des extensions → Réglages.
 
 = 1.2.0 =
 Après la configuration, l'extension vérifie désormais d'elle-même (par défaut : hebdomadaire, premier passage automatique). Les installations existantes conservent leur comportement antérieur : si la notification par e-mail était désactivée, la vérification automatique le reste aussi — elle s'active sous Outils → État des extensions → Réglages.

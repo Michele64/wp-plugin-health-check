@@ -6,7 +6,7 @@ A WordPress admin tool that checks every installed plugin against the WordPress.
 
 - Adds a "Zustand" (health) column to the Plugins list, with a warning row for anything that needs attention
 - Configurable thresholds for "check this" vs. "action needed" (based on months since last update)
-- **Automatic checks after setup:** the first scan starts by itself shortly after activation, then the plugin re-checks in the background at a chosen interval (daily / weekly / monthly, default weekly) via WP-Cron
+- **Automatic checks after setup:** the first scan starts by itself shortly after activation, then the plugin re-checks in the background at a chosen interval and time (daily / weekly / monthly, default Monday 03:00) via WP-Cron
 - Optional email notification when action is needed (by default only when new findings have appeared)
 - "Check now" with a progress bar, plugin by plugin
 - The schedule repairs itself if the cron entry goes missing; the settings page shows the last and next run and warns if WP-Cron is not running reliably
@@ -24,7 +24,7 @@ The plugin checks this repository for updates automatically via the bundled [Plu
 
 ## Automatic checks
 
-After activation nothing else has to be configured: a one-off first scan runs a minute or so later (as soon as WP-Cron fires), after that the scan repeats at the interval chosen under **Tools → Plugin-Zustand → Settings**. The report is stored permanently, so it never expires between runs.
+After activation nothing else has to be configured: a one-off first scan runs a minute or so later (as soon as WP-Cron fires), after that the scan repeats at the interval and time chosen under **Tools → Plugin-Zustand → Settings**: time of day (site time zone), plus weekday for weekly or day of month (1–28) for monthly checks. The time is the earliest start — WP-Cron runs the scan on the first page visit after it. The report is stored permanently, so it never expires between runs.
 
 WP-Cron only fires when the site is visited. On sites with little traffic, or with `DISABLE_WP_CRON` set, call `wp-cron.php` from a system cron job — the settings page warns when a run is overdue.
 

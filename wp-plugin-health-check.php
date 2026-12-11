@@ -3,7 +3,7 @@
  * Plugin Name:       Plugin-Zustandsprüfung
  * Plugin URI:        https://chesi.net/
  * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -198,6 +198,9 @@ final class PZP_Plugin_Health {
 			'notice_months'   => 12,
 			'auto_scan'       => 1,
 			'scan_frequency'  => 'weekly',
+			'scan_time'       => '03:00',
+			'scan_weekday'    => 1,
+			'scan_monthday'   => 1,
 			'email_notify'    => 1,
 			'email_only_new'  => 1,
 			'email_to'        => get_option( 'admin_email' ),
@@ -208,8 +211,16 @@ final class PZP_Plugin_Health {
 		if ( ! array_key_exists( $settings['scan_frequency'], $this->frequencies() ) ) {
 			$settings['scan_frequency'] = 'weekly';
 		}
+		$settings['scan_time']     = $this->sanitize_time( $settings['scan_time'] );
+		$settings['scan_weekday']  = min( 7, max( 1, (int) $settings['scan_weekday'] ) );
+		$settings['scan_monthday'] = min( 28, max( 1, (int) $settings['scan_monthday'] ) );
 
 		return $settings;
+	}
+
+	/** Gültige Uhrzeit "HH:MM" oder der Standard 03:00. */
+	private function sanitize_time( $time ) {
+		return preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', (string) $time ) ? (string) $time : '03:00';
 	}
 
 	/** Interner Zustand (Version, letzter Auto-Lauf, bereits gemeldete Plugins). */
@@ -220,6 +231,7 @@ final class PZP_Plugin_Health {
 				'version'  => '',
 				'last_auto' => 0,
 				'notified' => array(),
+				'schedule_sig' => '',
 			)
 		);
 	}
@@ -580,6 +592,12 @@ final class PZP_Plugin_Health {
 	 * prüft alle Plugins und benachrichtigt bei Bedarf.
 	 */
 	public function run_cron_scan() {
+		// Zuerst den nächsten Termin einplanen: Der Zeitplan bleibt so auch
+		// dann erhalten, wenn dieser Lauf scheitert oder gesperrt ist.
+		if ( $this->settings()['auto_scan'] ) {
+			$this->schedule_next();
+		}
+
 		$result = $this->scan( 'auto' );
 
 		if ( null === $result ) {
@@ -659,9 +677,10 @@ final class PZP_Plugin_Health {
 
 	/**
 	 * Bringt den Cron in Einklang mit den Einstellungen:
-	 *  - automatische Prüfung aus  -> alles abräumen
-	 *  - Intervall fehlt/falsch    -> neu planen
-	 *  - noch nie geprüft          -> einmaligen Erstlauf einplanen
+	 *  - automatische Prüfung aus      -> alles abräumen
+	 *  - Termin fehlt oder veraltet    -> neu planen (auch Einstellung geändert,
+	 *    oder wiederkehrender Cron aus Version < 1.3.0)
+	 *  - noch nie geprüft              -> einmaligen Erstlauf einplanen
 	 * Ist idempotent und billig, daher gefahrlos bei jedem Admin-Aufruf.
 	 */
 	private function ensure_schedule() {
@@ -673,23 +692,74 @@ final class PZP_Plugin_Health {
 			return;
 		}
 
-		$wanted = 'pzp_' . $settings['scan_frequency'];
+		$state = $this->state();
 
-		if ( ! wp_next_scheduled( self::CRON_HOOK ) || wp_get_schedule( self::CRON_HOOK ) !== $wanted ) {
-			wp_clear_scheduled_hook( self::CRON_HOOK );
-
-			// Nicht sofort losrennen, wenn gerade erst geprüft wurde.
-			$schedules = wp_get_schedules();
-			$interval  = isset( $schedules[ $wanted ]['interval'] ) ? (int) $schedules[ $wanted ]['interval'] : WEEK_IN_SECONDS;
-			$report    = $this->get_report();
-			$due       = $report ? (int) $report['generated'] + $interval : 0;
-
-			wp_schedule_event( max( time() + 5 * MINUTE_IN_SECONDS, $due ), $wanted, self::CRON_HOOK );
+		// wp_get_schedule() liefert nur bei wiederkehrenden Ereignissen etwas.
+		if (
+			! wp_next_scheduled( self::CRON_HOOK )
+			|| wp_get_schedule( self::CRON_HOOK )
+			|| $state['schedule_sig'] !== $this->schedule_signature( $settings )
+		) {
+			$this->schedule_next( $settings );
 		}
 
 		if ( ! $this->get_report() && ! wp_next_scheduled( self::INITIAL_HOOK ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::INITIAL_HOOK );
 		}
+	}
+
+	private function schedule_signature( $settings ) {
+		return md5( implode( '|', array( $settings['scan_frequency'], $settings['scan_time'], $settings['scan_weekday'], $settings['scan_monthday'] ) ) );
+	}
+
+	/**
+	 * Plant genau einen Termin, den nächsten laut Einstellung. Nach jedem
+	 * Lauf wird der übernächste geplant (statt eines festen Intervalls),
+	 * damit Uhrzeit, Wochentag und Monatstag exakt eingehalten werden.
+	 */
+	private function schedule_next( $settings = null ) {
+		$settings = $settings ? $settings : $this->settings();
+
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_schedule_single_event( $this->next_run( $settings, time() ), self::CRON_HOOK );
+		$this->update_state( array( 'schedule_sig' => $this->schedule_signature( $settings ) ) );
+	}
+
+	/**
+	 * Nächster Termin nach $from (Unix-Zeitstempel), gerechnet in der
+	 * Zeitzone der Website.
+	 */
+	private function next_run( $settings, $from ) {
+		$tz   = wp_timezone();
+		$now  = ( new DateTimeImmutable( '@' . (int) $from ) )->setTimezone( $tz );
+		list( $hour, $minute ) = array_map( 'intval', explode( ':', $settings['scan_time'] ) );
+		$next = $now->setTime( $hour, $minute, 0 );
+
+		switch ( $settings['scan_frequency'] ) {
+			case 'weekly':
+				$diff = ( (int) $settings['scan_weekday'] - (int) $next->format( 'N' ) + 7 ) % 7;
+				$next = $next->modify( '+' . $diff . ' days' );
+				if ( $next <= $now ) {
+					$next = $next->modify( '+7 days' );
+				}
+				break;
+
+			case 'monthly':
+				$day  = (int) $settings['scan_monthday'];
+				$next = $next->setDate( (int) $next->format( 'Y' ), (int) $next->format( 'n' ), $day );
+				if ( $next <= $now ) {
+					$first = $next->modify( 'first day of next month' );
+					$next  = $first->setDate( (int) $first->format( 'Y' ), (int) $first->format( 'n' ), $day );
+				}
+				break;
+
+			default: // daily
+				if ( $next <= $now ) {
+					$next = $next->modify( '+1 day' );
+				}
+		}
+
+		return $next->getTimestamp();
 	}
 
 	/* ---------------------------------------------------------------------
@@ -856,6 +926,9 @@ final class PZP_Plugin_Health {
 				'notice_months'   => max( 1, absint( $_POST['notice_months'] ?? 12 ) ),
 				'auto_scan'       => empty( $_POST['auto_scan'] ) ? 0 : 1,
 				'scan_frequency'  => $frequency,
+				'scan_time'       => $this->sanitize_time( sanitize_text_field( wp_unslash( $_POST['scan_time'] ?? '03:00' ) ) ),
+				'scan_weekday'    => min( 7, max( 1, absint( $_POST['scan_weekday'] ?? 1 ) ) ),
+				'scan_monthday'   => min( 28, max( 1, absint( $_POST['scan_monthday'] ?? 1 ) ) ),
 				'email_notify'    => empty( $_POST['email_notify'] ) ? 0 : 1,
 				'email_only_new'  => empty( $_POST['email_only_new'] ) ? 0 : 1,
 				'email_to'        => $email_to,
@@ -923,7 +996,7 @@ final class PZP_Plugin_Health {
 				<?php if ( $report ) : ?>
 					<span class="description" style="margin-left:1em">
 						<?php esc_html_e( 'Letzte Prüfung:', self::TD ); ?>
-						<?php echo esc_html( date_i18n( 'j. F Y, H:i', $report['generated'] ) ); ?>
+						<?php echo esc_html( wp_date( 'j. F Y, H:i', (int) $report['generated'] ) ); ?>
 						<?php if ( ! empty( $report['source'] ) ) : ?>
 							(<?php echo 'auto' === $report['source'] ? esc_html__( 'automatisch', self::TD ) : esc_html__( 'manuell', self::TD ); ?>)
 						<?php endif; ?>
@@ -985,9 +1058,28 @@ final class PZP_Plugin_Health {
 										</option>
 									<?php endforeach; ?>
 								</select>
+								<span id="pzp-row-weekday">
+									<label for="scan_weekday"><?php esc_html_e( 'Wochentag:', self::TD ); ?></label>
+									<select name="scan_weekday" id="scan_weekday">
+										<?php for ( $n = 1; $n <= 7; $n++ ) : ?>
+											<option value="<?php echo (int) $n; ?>" <?php selected( (int) $settings['scan_weekday'], $n ); ?>>
+												<?php echo esc_html( $GLOBALS['wp_locale']->get_weekday( $n % 7 ) ); ?>
+											</option>
+										<?php endfor; ?>
+									</select>
+								</span>
+								<span id="pzp-row-monthday">
+									<label for="scan_monthday"><?php esc_html_e( 'Tag im Monat:', self::TD ); ?></label>
+									<input type="number" name="scan_monthday" id="scan_monthday" min="1" max="28" class="small-text"
+										value="<?php echo esc_attr( $settings['scan_monthday'] ); ?>">
+								</span>
+								<label for="scan_time"><?php esc_html_e( 'Uhrzeit:', self::TD ); ?></label>
+								<input type="time" name="scan_time" id="scan_time" value="<?php echo esc_attr( $settings['scan_time'] ); ?>">
 							</p>
 							<p class="description">
-								<?php esc_html_e( 'Der erste Durchlauf startet nach der Einrichtung von selbst, danach läuft die Prüfung im gewählten Abstand über WP-Cron.', self::TD ); ?>
+								<?php esc_html_e( 'Der erste Durchlauf startet nach der Einrichtung von selbst, danach läuft die Prüfung zum gewählten Zeitpunkt über WP-Cron.', self::TD ); ?>
+								<?php echo esc_html( sprintf( __( 'Zeitzone der Website: %s.', self::TD ), wp_timezone_string() ) ); ?>
+								<?php esc_html_e( 'Die Uhrzeit ist der früheste Startzeitpunkt: WP-Cron startet die Prüfung beim ersten Seitenaufruf danach.', self::TD ); ?>
 							</p>
 							<?php $this->render_schedule_status( $settings ); ?>
 						</td>
@@ -1053,10 +1145,10 @@ final class PZP_Plugin_Health {
 		$bits  = array();
 
 		if ( $state['last_auto'] ) {
-			$bits[] = sprintf( __( 'Letzter automatischer Lauf: %s.', self::TD ), date_i18n( 'j. F Y, H:i', (int) $state['last_auto'] ) );
+			$bits[] = sprintf( __( 'Letzter automatischer Lauf: %s.', self::TD ), wp_date( 'j. F Y, H:i', (int) $state['last_auto'] ) );
 		}
 		if ( $next ) {
-			$bits[] = sprintf( __( 'Nächster Lauf: %s.', self::TD ), date_i18n( 'j. F Y, H:i', $next ) );
+			$bits[] = sprintf( __( 'Nächster Lauf: %s.', self::TD ), wp_date( 'j. F Y, H:i', $next ) );
 		}
 
 		if ( $bits ) {
@@ -1147,6 +1239,17 @@ final class PZP_Plugin_Health {
 					btn.disabled = false;
 				} );
 			} );
+		}() );
+
+		( function () {
+			var freq = document.getElementById( 'scan_frequency' );
+			if ( ! freq ) { return; }
+			function toggle() {
+				document.getElementById( 'pzp-row-weekday' ).style.display  = 'weekly' === freq.value ? '' : 'none';
+				document.getElementById( 'pzp-row-monthday' ).style.display = 'monthly' === freq.value ? '' : 'none';
+			}
+			freq.addEventListener( 'change', toggle );
+			toggle();
 		}() );
 		</script>
 		<?php

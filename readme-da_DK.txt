@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.3.0 =
+* Kontroltidspunkt kan indstilles: klokkeslæt (standard 03:00, i webstedets tidszone), ved "ugentligt" desuden ugedagen og ved "månedligt" dagen i måneden (1–28). Tidsplanen består nu af én "næste dato", der genberegnes efter hver kørsel i stedet for et fast interval, så klokkeslæt, ugedag og dag i måneden overholdes præcist (også ved skift mellem sommer- og vintertid).
+* Eksisterende installationer omstilles ved det første besøg i dashboardet til den næste dato efter de nye indstillinger (standard: mandag 03:00 ved "ugentligt").
+* Tidsangivelser ("Seneste kontrol", "Næste kørsel") vises nu i webstedets tidszone; tidligere kunne de være forskudt med tidszoneforskellen.
+* Den næste dato planlægges før kørslen, så tidsplanen bevares, selv hvis en kørsel fejler eller er spærret.
 
 = 1.2.1 =
 * Kompatibilitet: "Tested up to" er hævet til WordPress 7.2 (7.2 udkom den 8. december 2026). Ingen funktionsændringer.
@@ -94,6 +100,9 @@ Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdater
 Tidligere versionsnoter (før flytningen til GitHub) er ikke dokumenteret i detaljer. Ældre commits kan findes i [GitHub-commit-historikken](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Den automatiske kontrol kører nu på et indstilleligt tidspunkt (standard: mandage 03:00 ved "ugentligt"). Datoen nulstilles ved det første besøg i dashboardet efter opdateringen; kan justeres under Værktøjer → Plugin-tilstand → Indstillinger.
 
 = 1.2.0 =
 Efter opsætningen kontrollerer pluginet nu selv (standard: ugentligt, første kørsel automatisk). Eksisterende installationer beholder deres hidtidige adfærd: var e-mailnotifikationen slået fra, forbliver den automatiske kontrol også slået fra — den kan aktiveres under Værktøjer → Plugin-tilstand → Indstillinger.

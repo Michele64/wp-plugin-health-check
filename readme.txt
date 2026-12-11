@@ -4,7 +4,7 @@ Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.3.0 =
+* Prüfzeitpunkt einstellbar: Uhrzeit (Standard 03:00 Uhr, in der Zeitzone der Website), bei „wöchentlich" zusätzlich der Wochentag, bei „monatlich" der Tag im Monat (1–28). Der Zeitplan besteht jetzt aus einem einzelnen „nächsten Termin", der nach jedem Lauf neu berechnet wird, statt aus einem festen Intervall — so bleiben Uhrzeit, Wochentag und Monatstag exakt erhalten (auch bei Sommer-/Winterzeit).
+* Bestehende Installationen werden beim ersten Aufruf des Dashboards auf den nächsten Termin nach den neuen Einstellungen umgestellt (Standard: Montag 03:00 Uhr bei „wöchentlich").
+* Zeitangaben („Letzte Prüfung", „Nächster Lauf") werden jetzt in der Zeitzone der Website angezeigt; bisher konnten sie um die Zeitzonenverschiebung falsch sein.
+* Der nächste Termin wird vor dem Lauf eingeplant, der Zeitplan bleibt also auch erhalten, wenn ein Lauf scheitert oder gesperrt ist.
 
 = 1.2.1 =
 * Kompatibilität: „Tested up to" auf WordPress 7.2 angehoben (7.2 erschien am 8. Dezember 2026). Keine Funktionsänderung.
@@ -94,6 +100,9 @@ Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlich
 Frühere Versionshinweise (vor dem Umzug auf GitHub) sind nicht mehr im Detail dokumentiert. Ältere Commits sind im [GitHub-Commit-Verlauf](https://github.com/Michele64/wp-plugin-health-check/commits/main) nachvollziehbar.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Die automatische Prüfung läuft jetzt zu einer einstellbaren Uhrzeit (Standard: montags 03:00 Uhr bei „wöchentlich"). Der Termin wird beim ersten Dashboard-Aufruf nach dem Update neu gesetzt; Anpassung unter Werkzeuge → Plugin-Zustand → Einstellungen.
 
 = 1.2.0 =
 Das Plugin prüft nach der Einrichtung jetzt selbstständig (Standard: wöchentlich, Erstlauf automatisch). Bestehende Installationen behalten ihr bisheriges Verhalten: war die E-Mail-Benachrichtigung aus, bleibt auch die automatische Prüfung aus — sie lässt sich unter Werkzeuge → Plugin-Zustand → Einstellungen aktivieren.

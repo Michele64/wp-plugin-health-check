@@ -4,7 +4,7 @@ Tags: plugin, manutenzione, sicurezza, aggiornamenti
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard 
 Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — non è necessario alcun server di aggiornamento separato.
 
 == Changelog ==
+
+= 1.3.0 =
+* Orario della verifica configurabile: ora del giorno (predefinita 03:00, nel fuso orario del sito), con in più il giorno della settimana per "settimanale" e il giorno del mese (1–28) per "mensile". La pianificazione è ora un'unica "prossima data" ricalcolata dopo ogni esecuzione invece di un intervallo fisso, così orario, giorno della settimana e giorno del mese vengono rispettati esattamente (anche con il cambio ora legale/solare).
+* Le installazioni esistenti vengono portate alla prossima data secondo le nuove impostazioni alla prima visita della bacheca (predefinito: lunedì 03:00 per "settimanale").
+* Gli orari ("Ultima verifica", "Prossima esecuzione") sono ora mostrati nel fuso orario del sito; prima potevano risultare sfalsati della differenza di fuso.
+* La prossima data viene pianificata prima dell'esecuzione, così la pianificazione resta valida anche se un'esecuzione fallisce o è bloccata.
 
 = 1.2.1 =
 * Compatibilità: "Tested up to" portato a WordPress 7.2 (7.2 è stato rilasciato l'8 dicembre 2026). Nessuna modifica funzionale.
@@ -94,6 +100,9 @@ Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — n
 Le note di rilascio precedenti (prima del passaggio a GitHub) non sono documentate in dettaglio. I commit più vecchi si trovano nella [cronologia dei commit su GitHub](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+La verifica automatica viene ora eseguita a un orario configurabile (predefinito: lunedì alle 03:00 per "settimanale"). La data viene reimpostata alla prima visita della bacheca dopo l'aggiornamento; si può regolare in Strumenti → Stato plugin → Impostazioni.
 
 = 1.2.0 =
 Dopo la configurazione il plugin verifica ora da solo (predefinito: settimanale, prima verifica automatica). Le installazioni esistenti mantengono il comportamento precedente: se la notifica via e-mail era disattivata, resta disattivata anche la verifica automatica — si attiva in Strumenti → Stato plugin → Impostazioni.

@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Results show up directly as an extra column in the regular Plugins list, as well
 Updates are pulled automatically from the GitHub repository — no separate update server needed.
 
 == Changelog ==
+
+= 1.3.0 =
+* Configurable check time: time of day (default 03:00, in the site's time zone), plus the weekday for "weekly" and the day of the month (1–28) for "monthly". The schedule is now a single "next date" recalculated after every run instead of a fixed interval, so time, weekday and day of month are kept exactly (also across daylight saving changes).
+* Existing installations are switched to the next date according to the new settings on the first dashboard visit (default: Monday 03:00 for "weekly").
+* Times ("Last check", "Next run") are now displayed in the site's time zone; previously they could be off by the time zone offset.
+* The next date is scheduled before the run, so the schedule survives even if a run fails or is locked.
 
 = 1.2.1 =
 * Compatibility: "Tested up to" raised to WordPress 7.2 (7.2 was released on December 8, 2026). No functional changes.
@@ -94,6 +100,9 @@ Updates are pulled automatically from the GitHub repository — no separate upda
 Earlier release notes (before the move to GitHub) aren't documented in detail. Older commits can be found in the [GitHub commit history](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+The automatic check now runs at a configurable time (default: Mondays 03:00 for "weekly"). The date is reset on the first dashboard visit after the update; adjust it under Tools → Plugin Health → Settings.
 
 = 1.2.0 =
 After setup the plugin now checks by itself (default: weekly, first run automatic). Existing installations keep their previous behaviour: if the email notification was off, the automatic check stays off as well — enable it under Tools → Plugin Health → Settings.

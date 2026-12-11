@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-Aktuelle Version: **1.2.1** (Schema `major.minor.patch`; Versionsnummer steht im Plugin-Header und wird per `./bump-version.sh <x.y.z>` in `readme.txt` und alle `readme-{locale}.txt` übernommen).
+Aktuelle Version: **1.3.0** (Schema `major.minor.patch`; Versionsnummer steht im Plugin-Header und wird per `./bump-version.sh <x.y.z>` in `readme.txt` und alle `readme-{locale}.txt` übernommen).
 
 ## Zweck
 
@@ -10,10 +10,10 @@ Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet
 
 | Zeitpunkt | Was passiert |
 |---|---|
-| Aktivierung | `ensure_schedule()` plant den wiederkehrenden Cron (`pzp_weekly_scan`, Intervall laut Einstellung) und einen einmaligen Erstlauf (`pzp_initial_scan`, +1 Minute). |
-| Cron-Lauf | `run_cron_scan()` → `scan('auto')` → Bericht speichern → `maybe_notify()`. |
-| Jeder Admin-Aufruf | `maybe_upgrade()` übernimmt Altdaten (einmal je Version) und ruft `ensure_schedule()` auf: fehlenden/falschen Cron neu planen, Erstlauf planen falls noch nie geprüft, bei ausgeschalteter Auto-Prüfung alles abräumen. Das deckt auch Updates über den Update-Checker ab, bei denen der Aktivierungs-Hook nicht läuft. |
-| Frequenzwechsel | Nächster Lauf = Zeitpunkt des letzten Berichts + Intervall (mindestens 5 Minuten ab jetzt), damit nicht sofort doppelt geprüft wird. |
+| Aktivierung | `ensure_schedule()` plant den nächsten Termin (`pzp_weekly_scan`, einmaliges Ereignis) und einen einmaligen Erstlauf (`pzp_initial_scan`, +1 Minute). |
+| Cron-Lauf | `run_cron_scan()` plant zuerst den übernächsten Termin (`schedule_next()`), dann `scan('auto')` → Bericht speichern → `maybe_notify()`. |
+| Jeder Admin-Aufruf | `maybe_upgrade()` übernimmt Altdaten (einmal je Version) und ruft `ensure_schedule()` auf: fehlenden, veralteten (Einstellung geändert) oder alten wiederkehrenden Cron (< 1.3.0) neu als einmaligen Termin planen, Erstlauf planen falls noch nie geprüft, bei ausgeschalteter Auto-Prüfung alles abräumen. Das deckt auch Updates über den Update-Checker ab, bei denen der Aktivierungs-Hook nicht läuft. |
+| Einstellung geändert | Die Signatur aus Intervall/Uhrzeit/Wochentag/Monatstag (`schedule_sig` im Zustand) weicht ab → nächster Termin wird neu berechnet (`next_run()`, in der Zeitzone der Website, strikt nach „jetzt"). |
 | Deaktivierung | Cron-Einträge, Zwischenstände, Sperre und Bericht werden entfernt. |
 | Löschen | `uninstall.php` entfernt zusätzlich Einstellungen und Zustand. |
 
@@ -45,11 +45,16 @@ Per JavaScript wird Plugin für Plugin über `admin-ajax.php` geprüft (`pzp_sca
 | `stale_months` | 24 | Ab so vielen Monaten ohne Update: „Handlungsbedarf" |
 | `auto_scan` | 1 | Automatische Prüfung an/aus |
 | `scan_frequency` | `weekly` | `daily`, `weekly`, `monthly` |
+| `scan_time` | `03:00` | Uhrzeit (HH:MM, Zeitzone der Website) |
+| `scan_weekday` | 1 | Wochentag bei `weekly` (1 = Montag … 7 = Sonntag) |
+| `scan_monthday` | 1 | Tag im Monat bei `monthly` (1–28, damit der Termin in jedem Monat existiert) |
 | `email_notify` | 1 | Mail bei Handlungsbedarf |
 | `email_only_new` | 1 | Nur bei neuen Befunden mailen |
 | `email_to` | Admin-E-Mail | Kommagetrennte Empfänger |
 
-Weitere gespeicherte Daten: `pzp_report_data` (letzter Bericht, kein Autoload), `pzp_state` (Version, letzter Auto-Lauf, gemeldete Plugins).
+Weitere gespeicherte Daten: `pzp_report_data` (letzter Bericht, kein Autoload), `pzp_state` (Version, letzter Auto-Lauf, gemeldete Plugins, Zeitplan-Signatur).
+
+Die Uhrzeit ist der früheste Startzeitpunkt: WP-Cron startet die Prüfung beim ersten Seitenaufruf danach (oder per System-Cron). Zeitangaben werden mit `wp_date()` in der Zeitzone der Website angezeigt (`date_i18n()` würde echte Zeitstempel um den Zeitzonen-Offset verschieben).
 
 **Migration von < 1.2.0:** Dort hing die automatische Prüfung am E-Mail-Haken. `auto_scan` wird daher aus `email_notify` und `scan_frequency` aus `email_frequency` abgeleitet; der Bericht wandert vom Transient `pzp_report` in die Option.
 
