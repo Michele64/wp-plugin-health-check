@@ -1,0 +1,9 @@
+# Diese Dateien bleiben im Repository, kommen aber nicht in das
+# automatisch erzeugte Release-ZIP (und damit nicht auf die Kundenseiten).
+bump-version.sh              export-ignore
+README.md                    export-ignore
+wp-plugin-health-check.md    export-ignore
+.gitattributes               export-ignore
+.gitignore                   export-ignore
+languages/*.po               export-ignore
+languages/*.pot              export-ignore

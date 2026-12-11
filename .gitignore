@@ -1,0 +1,15 @@
+# Gebaute Pakete
+*.zip
+
+# Editor- und Systemdateien
+.DS_Store
+Thumbs.db
+*~
+*.bak
+*.swp
+.idea/
+.vscode/
+
+# Zugangsdaten gehören nie ins Repo (z. B. WPHC_GITHUB_TOKEN)
+wp-config.php
+.env

@@ -73,7 +73,9 @@ define( 'WPHC_GITHUB_TOKEN', 'github_pat_...' );
 - `languages/` – `.pot`, `.po`, `.mo` für en_US, en_GB, da_DK, it_IT, fr_FR
 - `readme.txt`, `readme-{locale}.txt` – Quelle für das „Details anzeigen"-Popup (lokalisiert)
 - `vendor/plugin-update-checker/` – Updates über GitHub
-- `bump-version.sh` – Version in Header und allen readmes setzen
+- `bump-version.sh` – Version in Header und allen readmes setzen, optional committen, pushen und Release erstellen (`--yes`, `--release`, `--no-git`)
+- `.gitignore` – hält ZIPs, Editorreste und Zugangsdaten aus dem Repo
+- `.gitattributes` – `export-ignore`: Doku, Skript und `.po`/`.pot` bleiben im Repo, kommen aber nicht ins Release-ZIP
 
 ## Neue Texte übersetzen
 
