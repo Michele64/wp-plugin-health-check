@@ -2,9 +2,9 @@
 Contributors: michelechesi
 Tags: plugin, manutenzione, sicurezza, aggiornamenti
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard 
 Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — non è necessario alcun server di aggiornamento separato.
 
 == Changelog ==
+
+= 1.2.1 =
+* Compatibilità: "Tested up to" portato a WordPress 7.2 (7.2 è stato rilasciato l'8 dicembre 2026). Nessuna modifica funzionale.
 
 = 1.2.0 =
 * Verifica automatica: dopo la configurazione il plugin verifica da solo. La prima verifica parte automaticamente poco dopo l'attivazione, poi la verifica viene eseguita all'intervallo scelto (giornaliero, settimanale o mensile; predefinito: settimanale). La verifica automatica è ora un'impostazione a sé e non è più legata alla notifica via e-mail.

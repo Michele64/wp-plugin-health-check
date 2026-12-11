@@ -2,9 +2,9 @@
 Contributors: michelechesi
 Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.2.1 =
+* Kompatibilitet: "Tested up to" er hævet til WordPress 7.2 (7.2 udkom den 8. december 2026). Ingen funktionsændringer.
 
 = 1.2.0 =
 * Automatisk kontrol: Efter opsætningen kontrollerer pluginet nu selv. Den første kørsel starter af sig selv kort efter aktiveringen, derefter kører kontrollen med det valgte interval (dagligt, ugentligt eller månedligt; standard: ugentligt). Den automatiske kontrol er nu en separat indstilling og ikke længere knyttet til e-mailnotifikationen.

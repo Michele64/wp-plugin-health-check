@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-Aktuelle Version: **1.2.0** (Schema `major.minor.patch`; Versionsnummer steht im Plugin-Header und wird per `./bump-version.sh <x.y.z>` in `readme.txt` und alle `readme-{locale}.txt` übernommen).
+Aktuelle Version: **1.2.1** (Schema `major.minor.patch`; Versionsnummer steht im Plugin-Header und wird per `./bump-version.sh <x.y.z>` in `readme.txt` und alle `readme-{locale}.txt` übernommen).
 
 ## Zweck
 

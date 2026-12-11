@@ -2,9 +2,9 @@
 Contributors: michelechesi
 Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.2.1 =
+* Kompatibilität: „Tested up to" auf WordPress 7.2 angehoben (7.2 erschien am 8. Dezember 2026). Keine Funktionsänderung.
 
 = 1.2.0 =
 * Automatische Prüfung: Nach der Einrichtung prüft das Plugin jetzt selbstständig. Der erste Durchlauf startet kurz nach der Aktivierung von allein, danach läuft die Prüfung im eingestellten Abstand (täglich, wöchentlich oder monatlich; Standard: wöchentlich). Die automatische Prüfung ist jetzt eine eigene Einstellung und nicht mehr an die E-Mail-Benachrichtigung gekoppelt.

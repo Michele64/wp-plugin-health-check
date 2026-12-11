@@ -2,9 +2,9 @@
 Contributors: michelechesi
 Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.2.1 =
+* Compatibilité : « Tested up to » porté à WordPress 7.2 (7.2 est sortie le 8 décembre 2026). Aucune modification fonctionnelle.
 
 = 1.2.0 =
 * Vérification automatique : après la configuration, l'extension vérifie désormais d'elle-même. Le premier passage démarre automatiquement peu après l'activation, puis la vérification s'exécute à l'intervalle choisi (quotidien, hebdomadaire ou mensuel ; par défaut : hebdomadaire). La vérification automatique est désormais un réglage distinct et n'est plus liée à la notification par e-mail.
