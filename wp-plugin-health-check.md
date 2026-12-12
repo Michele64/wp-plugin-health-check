@@ -2,7 +2,7 @@
 
 **Version:** 1.3.1
 
-Schema `major.minor.patch`. Die Versionsnummer wird beim Entwickeln in alle Dateien geschrieben (Plugin-Header, `readme.txt`, `readme-{locale}.txt`, `README.md`, diese Datei). `./release.sh` liest sie nur, prüft, dass sie überall gleich ist, und veröffentlicht auf GitHub.
+Versionierung nach Schema `major.minor.patch`. Die Version wird beim Entwickeln von Hand an allen Stellen eingetragen: Plugin-Header, `Stable tag` in `readme.txt` und allen `readme-{locale}.txt` sowie die Zeile `**Version:**` in `README.md` und in dieser Datei. `./release.sh` liest sie nur, prüft die Übereinstimmung und veröffentlicht.
 
 ## Zweck
 
@@ -75,7 +75,7 @@ define( 'WPHC_GITHUB_TOKEN', 'github_pat_...' );
 - `languages/` – `.pot`, `.po`, `.mo` für en_US, en_GB, da_DK, it_IT, fr_FR
 - `readme.txt`, `readme-{locale}.txt` – Quelle für das „Details anzeigen"-Popup (lokalisiert)
 - `vendor/plugin-update-checker/` – Updates über GitHub
-- `release.sh` – Version aus `README.md` lesen und gegen `<projekt>.md`, Plugin-Header und alle readmes prüfen, dann committen, pushen und Release erstellen (`--yes`, `--release`, `--check`); ändert selbst keine Dateien
+- `release.sh` – prüft, dass die Version überall gleich steht (ändert keine Dateien), committet, pusht und erstellt das Release `v<Version>` mit Changelog-Text (`--yes`, `--release`, `--check`)
 - `.gitignore` – hält ZIPs, Editorreste und Zugangsdaten aus dem Repo
 - `.gitattributes` – `export-ignore`: Doku, Skript und `.po`/`.pot` bleiben im Repo, kommen aber nicht ins Release-ZIP
 

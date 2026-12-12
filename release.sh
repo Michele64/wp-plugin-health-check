@@ -1,24 +1,21 @@
 #!/bin/bash
-# release.sh — Skriptversion 1.0.0
+# release.sh — Skriptversion 2.0.0
 #
-# Veröffentlicht den aktuellen Stand auf GitHub: Version prüfen, committen,
-# pushen und (optional) das GitHub-Release v<version> erstellen.
+# Veröffentlicht die aktuelle Plugin-Version: prüft, dass die Version überall
+# gleich eingetragen ist, committet, pusht und erstellt auf Wunsch das
+# GitHub-Release v<version>.
 #
 # Das Skript ÄNDERT KEINE DATEIEN. Die Version wird beim Entwickeln in alle
-# Dateien geschrieben; hier wird sie nur gelesen und auf Übereinstimmung geprüft.
+# Dateien eingetragen; das Skript liest sie nur aus dem Plugin-Header und
+# vergleicht sie mit:
+#   - readme.txt und readme-*.txt   (Stable tag)
+#   - README.md                     (Zeile **Version:** x.y.z)
+#   - wp-plugin-health-check.md     (Zeile **Version:** x.y.z)
 #
-# Quelle der Version: die feste Zeile   **Version:** x.y.z   in README.md
-# Gegengeprüft werden:
-#   - <projekt>.md              (gleiche feste Zeile)
-#   - Plugin-Header             (" * Version: x.y.z" in der Haupt-PHP-Datei)
-#   - readme.txt, readme-*.txt  ("Stable tag: x.y.z")
-#
-# Nutzung:  ./release.sh [Optionen]     (im Projektordner ausführen)
-#
-# Optionen:
+# Nutzung:  ./release.sh [Optionen]
 #   --yes       Commit und Push ohne Rückfrage ausführen
-#   --release   zusätzlich das GitHub-Release v<version> erstellen (ohne Rückfrage)
-#   --check     nur Version lesen und prüfen, nichts committen
+#   --release   zusätzlich das GitHub-Release erstellen (ohne Rückfrage)
+#   --check     nur die Versionen prüfen, nichts committen
 #
 # Ohne Optionen wird vor Commit/Push und vor dem Release nachgefragt.
 
@@ -33,16 +30,16 @@ for arg in "$@"; do
 		--yes)     ASSUME_YES=1 ;;
 		--release) DO_RELEASE=1 ;;
 		--check)   CHECK_ONLY=1 ;;
-		-h|--help) sed -n '2,24p' "$0"; exit 0 ;;
-		*)         echo "Unbekannte Option: $arg  (Hilfe: $0 --help)"; exit 1 ;;
+		*)         echo "Unbekannte Option: $arg"; echo "Nutzung: $0 [--yes] [--release] [--check]"; exit 1 ;;
 	esac
 done
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$DIR"
+PHP_FILE="$DIR/wp-plugin-health-check.php"
+README_FILE="$DIR/readme.txt"
+DOC_FILES=("$DIR/README.md" "$DIR/wp-plugin-health-check.md")
 
 confirm() {
-	# $1 = Frage; mit --yes automatisch ja
 	[ "$ASSUME_YES" -eq 1 ] && return 0
 	local reply
 	read -p "$1 (y/n) " -n 1 -r reply
@@ -50,107 +47,85 @@ confirm() {
 	[[ "$reply" =~ ^[Yy]$ ]]
 }
 
-# Liest die Version aus der festen Zeile "**Version:** x.y.z" einer .md-Datei.
-md_version() {
-	sed -n -E 's/^\*\*Version:\*\*[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' "$1" | head -n 1
-}
+# --- Version lesen und abgleichen ------------------------------------------
+VERSION="$(sed -n 's/^ \* Version:[[:space:]]*//p' "$PHP_FILE" | head -1 | tr -d '[:space:]')"
 
-# --- 1. Projekt erkennen ----------------------------------------------
-# Haupt-PHP-Datei = die *.php im Hauptordner mit "Plugin Name:" im Header.
-PHP_FILE=""
-for f in "$DIR"/*.php; do
+if [ -z "$VERSION" ]; then
+	echo "Fehler: Keine Version im Plugin-Header von $(basename "$PHP_FILE") gefunden."
+	exit 1
+fi
+
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+	echo "Fehler: '$VERSION' ist nicht im Schema major.minor.patch."
+	exit 1
+fi
+
+echo "Version laut Plugin-Header: $VERSION"
+echo
+
+ERRORS=0
+WARNINGS=0
+
+for f in "$README_FILE" "$DIR"/readme-*.txt; do
 	[ -e "$f" ] || continue
-	if head -n 30 "$f" | grep -q "Plugin Name:"; then
-		PHP_FILE="$f"
-		break
+	found="$(sed -n 's/^Stable tag:[[:space:]]*//p' "$f" | head -1 | tr -d '[:space:]')"
+	if [ "$found" != "$VERSION" ]; then
+		echo "  ✗ $(basename "$f"): Stable tag ist '${found:-fehlt}', erwartet $VERSION"
+		ERRORS=$((ERRORS + 1))
+	fi
+	if ! grep -q "^= $VERSION =" "$f"; then
+		if [ "$f" = "$README_FILE" ]; then
+			echo "  ✗ $(basename "$f"): Changelog-Eintrag '= $VERSION =' fehlt"
+			ERRORS=$((ERRORS + 1))
+		else
+			echo "  ! $(basename "$f"): Changelog-Eintrag '= $VERSION =' fehlt (Warnung)"
+			WARNINGS=$((WARNINGS + 1))
+		fi
 	fi
 done
-SLUG=""
-[ -n "$PHP_FILE" ] && SLUG="$(basename "$PHP_FILE" .php)"
-[ -z "$SLUG" ] && SLUG="$(basename "$DIR")"
-PROJECT_MD="$DIR/$SLUG.md"
-README_MD="$DIR/README.md"
-README_TXT="$DIR/readme.txt"
 
-echo "[1/5] Version lesen und prüfen ($SLUG)"
-
-if [ ! -f "$README_MD" ]; then
-	echo "Fehler: README.md fehlt."
-	exit 1
-fi
-
-VERSION="$(md_version "$README_MD")"
-if [ -z "$VERSION" ]; then
-	echo "Fehler: In README.md fehlt die Zeile  **Version:** x.y.z"
-	exit 1
-fi
-
-# --- 2. Abgleich -------------------------------------------------------
-ERRORS=0
-check() {
-	# $1 = Datei (Anzeigename), $2 = gefundene Version
-	if [ -z "$2" ]; then
-		echo "  ✗ $1: keine Version gefunden"
+for f in "${DOC_FILES[@]}"; do
+	if [ ! -e "$f" ]; then
+		echo "  ✗ $(basename "$f"): Datei fehlt"
 		ERRORS=$((ERRORS + 1))
-	elif [ "$2" != "$VERSION" ]; then
-		echo "  ✗ $1: $2 (erwartet $VERSION)"
-		ERRORS=$((ERRORS + 1))
-	else
-		echo "  ✓ $1: $2"
+		continue
 	fi
-}
-
-check "README.md" "$VERSION"
-
-if [ -f "$PROJECT_MD" ]; then
-	check "$(basename "$PROJECT_MD")" "$(md_version "$PROJECT_MD")"
-else
-	echo "  ✗ $(basename "$PROJECT_MD") fehlt"
-	ERRORS=$((ERRORS + 1))
-fi
-
-if [ -n "$PHP_FILE" ]; then
-	PHP_VERSION="$(sed -n -E 's/^[[:space:]]*\*?[[:space:]]*Version:[[:space:]]*([^[:space:]]+).*/\1/p' "$PHP_FILE" | head -n 1)"
-	check "$(basename "$PHP_FILE") (Header)" "$PHP_VERSION"
-fi
-
-for f in "$README_TXT" "$DIR"/readme-*.txt; do
-	[ -e "$f" ] || continue
-	check "$(basename "$f")" "$(sed -n -E 's/^Stable tag:[[:space:]]*([^[:space:]]+).*/\1/p' "$f" | head -n 1)"
+	found="$(sed -n 's/^\*\*Version:\*\*[[:space:]]*//p' "$f" | head -1 | tr -d '[:space:]')"
+	if [ "$found" != "$VERSION" ]; then
+		echo "  ✗ $(basename "$f"): Zeile **Version:** ist '${found:-fehlt}', erwartet $VERSION"
+		ERRORS=$((ERRORS + 1))
+	fi
 done
 
 if [ "$ERRORS" -gt 0 ]; then
 	echo
-	echo "Abbruch: Die Version stimmt nicht überall überein. Es wurde nichts geändert."
+	echo "$ERRORS Fehler — Version bitte überall angleichen und erneut starten."
 	exit 1
 fi
 
-if [ -f "$README_TXT" ] && ! grep -q "^= $VERSION =" "$README_TXT"; then
-	echo
-	echo "Hinweis: In readme.txt fehlt ein Changelog-Eintrag '= $VERSION ='."
-fi
-
+echo "  ✓ Version $VERSION steht überall gleich"
+[ "$WARNINGS" -gt 0 ] && echo "  ($WARNINGS Warnung(en) oben)"
 echo
-echo "Version $VERSION ist überall identisch."
 
 if [ "$CHECK_ONLY" -eq 1 ]; then
 	exit 0
 fi
 
-# --- 3. Git ------------------------------------------------------------
+# --- Git ---------------------------------------------------------------------
+cd "$DIR"
+
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-	echo "Kein Git-Repository in $DIR. Zuerst 'git init' und Remote einrichten."
+	echo "Kein Git-Repository in $DIR — abgebrochen."
 	exit 1
 fi
 
 if [ "$(git rev-parse --show-toplevel)" != "$DIR" ]; then
 	echo "Achtung: $DIR liegt in einem übergeordneten Git-Repository ($(git rev-parse --show-toplevel))."
-	echo "Jedes Projekt braucht ein eigenes 'git init'."
+	echo "Jedes Plugin braucht ein eigenes 'git init'. Abgebrochen."
 	exit 1
 fi
 
-BRANCH="$(git symbolic-ref --short HEAD)"
-echo
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 echo "Branch: $BRANCH"
 echo "Geänderte Dateien:"
 git status --short
@@ -161,24 +136,23 @@ if ! confirm "Alles committen (Nachricht \"Version $VERSION\") und nach origin/$
 	exit 0
 fi
 
-echo "[2/5] git add ."
+echo "[1/3] git add ."
 git add .
 
-echo "[3/5] git commit"
+echo "[2/3] git commit"
 if git diff --cached --quiet; then
-	echo "  Nichts zu committen (Stand ist bereits eingecheckt)."
+	echo "  Nichts zu committen."
 else
 	git commit -q -m "Version $VERSION"
 fi
 
-echo "[4/5] git push"
+echo "[3/3] git push"
 git push -u origin "$BRANCH"
 echo "Gepusht."
 echo
 
-# --- 4. Release --------------------------------------------------------
+# --- Release -------------------------------------------------------------------
 TAG="v$VERSION"
-echo "[5/5] GitHub-Release $TAG"
 
 if [ "$DO_RELEASE" -eq 0 ]; then
 	if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
@@ -201,10 +175,7 @@ if [ "$DO_RELEASE" -eq 1 ]; then
 		exit 0
 	fi
 	# Release-Text aus dem Changelog in readme.txt übernehmen
-	NOTES=""
-	if [ -f "$README_TXT" ]; then
-		NOTES="$(awk -v v="= $VERSION =" '$0==v{f=1;next} /^= /{if(f)exit} /^== /{if(f)exit} f' "$README_TXT")"
-	fi
+	NOTES="$(awk -v v="= $VERSION =" '$0==v{f=1;next} /^= /{if(f)exit} /^== /{if(f)exit} f' "$README_FILE")"
 	if [ -n "$NOTES" ]; then
 		gh release create "$TAG" --title "$VERSION" --notes "$NOTES"
 	else
