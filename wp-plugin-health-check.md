@@ -1,6 +1,8 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-Aktuelle Version: **1.3.1** (Schema `major.minor.patch`; Versionsnummer steht im Plugin-Header und wird per `./bump-version.sh <x.y.z>` in `readme.txt` und alle `readme-{locale}.txt` übernommen).
+**Version:** 1.3.1
+
+Schema `major.minor.patch`. Die Versionsnummer wird beim Entwickeln in alle Dateien geschrieben (Plugin-Header, `readme.txt`, `readme-{locale}.txt`, `README.md`, diese Datei). `./release.sh` liest sie nur, prüft, dass sie überall gleich ist, und veröffentlicht auf GitHub.
 
 ## Zweck
 
@@ -73,7 +75,7 @@ define( 'WPHC_GITHUB_TOKEN', 'github_pat_...' );
 - `languages/` – `.pot`, `.po`, `.mo` für en_US, en_GB, da_DK, it_IT, fr_FR
 - `readme.txt`, `readme-{locale}.txt` – Quelle für das „Details anzeigen"-Popup (lokalisiert)
 - `vendor/plugin-update-checker/` – Updates über GitHub
-- `bump-version.sh` – Version in Header und allen readmes setzen, optional committen, pushen und Release erstellen (`--yes`, `--release`, `--no-git`)
+- `release.sh` – Version aus `README.md` lesen und gegen `<projekt>.md`, Plugin-Header und alle readmes prüfen, dann committen, pushen und Release erstellen (`--yes`, `--release`, `--check`); ändert selbst keine Dateien
 - `.gitignore` – hält ZIPs, Editorreste und Zugangsdaten aus dem Repo
 - `.gitattributes` – `export-ignore`: Doku, Skript und `.po`/`.pot` bleiben im Repo, kommen aber nicht ins Release-ZIP
 
