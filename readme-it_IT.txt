@@ -4,7 +4,7 @@ Tags: plugin, manutenzione, sicurezza, aggiornamenti
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,11 @@ I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard 
 Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — non è necessario alcun server di aggiornamento separato.
 
 == Changelog ==
+
+= 1.4.0 =
+* I plugin con una propria fonte di aggiornamento vengono ora riconosciuti: se un plugin indica nell'header "Update URI" un host diverso da WordPress.org (ad es. GitHub), viene mostrato come "Fonte di aggiornamento propria" invece di "Fonte esterna" e non viene verificato rispetto alla directory di WordPress.org. Vale anche per Stato plugin stesso (Update URI verso il suo repository GitHub).
+* Evita falsi riscontri se nella directory esiste per caso un altro plugin con lo stesso nome di cartella.
+* Nuovi testi tradotti in inglese, danese, italiano e francese.
 
 = 1.3.1 =
 * Pacchetto di rilascio più snello: i file di sviluppo (script di versione, README.md, documentazione per sviluppatori, file sorgente .po/.pot) non fanno più parte del download e quindi non finiscono più sui siti. Nessuna modifica funzionale.

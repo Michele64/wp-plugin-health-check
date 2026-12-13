@@ -4,7 +4,7 @@ Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,11 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.4.0 =
+* Plugins mit eigenem Update-Weg werden jetzt erkannt: Gibt ein Plugin im Header „Update URI" einen anderen Host als WordPress.org an (z. B. GitHub), erscheint es als „Eigener Update-Weg" statt als „Externe Quelle" und wird nicht gegen das WordPress.org-Verzeichnis geprüft. Das gilt auch für die Plugin-Zustandsprüfung selbst (Update URI auf ihr GitHub-Repository).
+* Verhindert Fehltreffer, falls im Verzeichnis zufällig ein anderes Plugin mit gleichem Ordnernamen existiert.
+* Neue Texte auf Englisch, Dänisch, Italienisch und Französisch übersetzt.
 
 = 1.3.1 =
 * Release-Paket verschlankt: Entwicklungsdateien (Versionsskript, README.md, Entwicklerdoku, .po/.pot-Quelldateien) sind nicht mehr im Download enthalten und landen damit nicht mehr auf den Websites. Keine Funktionsänderung.

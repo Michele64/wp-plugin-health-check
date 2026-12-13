@@ -2,8 +2,9 @@
 /**
  * Plugin Name:       Plugin-Zustandsprüfung
  * Plugin URI:        https://chesi.net/
+ * Update URI:        https://github.com/Michele64/wp-plugin-health-check
  * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.3.1
+ * Version:           1.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -320,6 +321,21 @@ final class PZP_Plugin_Health {
 			'messages'     => array(),
 		);
 
+		// Plugins mit eigenem Update-Weg (Header "Update URI" auf einen anderen
+		// Host, z. B. GitHub) bezieht WordPress nicht von WordPress.org. Sie
+		// werden deshalb nicht gegen das Verzeichnis geprüft — ein Treffer mit
+		// gleichem Ordnernamen wäre ohnehin ein anderes Plugin.
+		$update_host = $this->update_uri_host( $data );
+		if ( '' !== $update_host ) {
+			$item['source'] = 'custom';
+			$this->flag(
+				$item,
+				'info',
+				sprintf( __( 'Aktualisiert sich über %s (Update URI) und nicht über WordPress.org. Die Aktualität wird nicht gegen das Verzeichnis geprüft.', self::TD ), $update_host )
+			);
+			return $item;
+		}
+
 		$info = plugins_api(
 			'plugin_information',
 			array(
@@ -566,6 +582,32 @@ final class PZP_Plugin_Health {
 	private function wp_major() {
 		$parts = explode( '.', get_bloginfo( 'version' ) );
 		return isset( $parts[1] ) ? $parts[0] . '.' . $parts[1] : $parts[0];
+	}
+
+	/**
+	 * Host der "Update URI" eines Plugins, wenn sie auf einen anderen Host
+	 * als WordPress.org zeigt, sonst ein leerer String.
+	 */
+	private function update_uri_host( $data ) {
+		$uri = isset( $data['UpdateURI'] ) ? trim( (string) $data['UpdateURI'] ) : '';
+		if ( '' === $uri ) {
+			return '';
+		}
+
+		$host = strtolower( (string) wp_parse_url( $uri, PHP_URL_HOST ) );
+		if ( '' === $host || 'wordpress.org' === $host || 'w.org' === $host || '.wordpress.org' === substr( $host, -14 ) ) {
+			return '';
+		}
+
+		return $host;
+	}
+
+	/** Beschriftung des Zustands; Plugins mit eigenem Update-Weg bekommen ein eigenes Etikett. */
+	private function level_label( $item, $labels ) {
+		if ( 'info' === $item['level'] && ! empty( $item['source'] ) && 'custom' === $item['source'] ) {
+			return __( 'Eigener Update-Weg', self::TD );
+		}
+		return $labels[ $item['level'] ];
 	}
 
 	private function flag( &$item, $level, $message ) {
@@ -817,7 +859,7 @@ final class PZP_Plugin_Health {
 		printf(
 			'<strong style="color:%1$s">%2$s</strong>',
 			esc_attr( $color[ $item['level'] ] ),
-			esc_html( $label[ $item['level'] ] )
+			esc_html( $this->level_label( $item, $label ) )
 		);
 
 		if ( $item['last_updated'] ) {
@@ -1300,7 +1342,7 @@ final class PZP_Plugin_Health {
 					<td><?php echo $item['tested'] ? esc_html( $item['tested'] ) : '&ndash;'; ?></td>
 					<td>
 						<strong style="color:<?php echo esc_attr( $colors[ $item['level'] ] ); ?>">
-							<?php echo esc_html( $labels[ $item['level'] ] ); ?>
+							<?php echo esc_html( $this->level_label( $item, $labels ) ); ?>
 						</strong>
 					</td>
 					<td><?php echo esc_html( implode( ' ', $item['messages'] ) ); ?></td>
@@ -1311,6 +1353,7 @@ final class PZP_Plugin_Health {
 		<p class="description">
 			<?php echo esc_html( sprintf( __( 'Geprüft gegen WordPress %s.', self::TD ), $report['wp'] ) ); ?>
 			<?php esc_html_e( '„Externe Quelle" heißt, dass das Plugin im Verzeichnis nicht gefunden wurde und WordPress es auch nie von dort bezogen hat — bei Premium-Plugins der Normalfall.', self::TD ); ?>
+			<?php esc_html_e( '„Eigener Update-Weg" heißt, dass das Plugin über den Header „Update URI" ein eigenes Update-Ziel (z. B. GitHub) angibt und deshalb nicht gegen das Verzeichnis geprüft wird.', self::TD ); ?>
 		</p>
 		<?php
 	}

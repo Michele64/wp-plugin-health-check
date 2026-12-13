@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,11 @@ Results show up directly as an extra column in the regular Plugins list, as well
 Updates are pulled automatically from the GitHub repository — no separate update server needed.
 
 == Changelog ==
+
+= 1.4.0 =
+* Plugins with their own update source are now recognised: if a plugin names a host other than WordPress.org in its "Update URI" header (e.g. GitHub), it is shown as "Own update source" instead of "External source" and is not checked against the WordPress.org directory. This also applies to Plugin Health Check itself (Update URI pointing to its GitHub repository).
+* Prevents false matches if the directory happens to contain a different plugin with the same folder name.
+* New texts translated into English, Danish, Italian and French.
 
 = 1.3.1 =
 * Slimmer release package: development files (version script, README.md, developer docs, .po/.pot source files) are no longer part of the download and therefore no longer end up on the websites. No functional changes.

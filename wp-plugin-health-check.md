@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-**Version:** 1.3.1
+**Version:** 1.4.0
 
 Versionierung nach Schema `major.minor.patch`. Die Version wird beim Entwickeln von Hand an allen Stellen eingetragen: Plugin-Header, `Stable tag` in `readme.txt` und allen `readme-{locale}.txt` sowie die Zeile `**Version:**` in `README.md` und in dieser Datei. `./release.sh` liest sie nur, prüft die Übereinstimmung und veröffentlicht.
 
@@ -34,6 +34,10 @@ WP-Cron läuft nur bei Seitenaufrufen. Bei wenig Verkehr oder gesetztem `DISABLE
 ```
 
 Die Einstellungsseite warnt, wenn `DISABLE_WP_CRON` gesetzt oder der nächste Lauf mehr als einen Tag überfällig ist.
+
+## Plugins mit eigenem Update-Weg
+
+Hat ein Plugin im Header `Update URI` einen anderen Host als wordpress.org (z. B. `https://github.com/Michele64/<repo>`), setzt `scan_item()` `source = custom`, Stufe `info` und fragt die WordPress.org-API gar nicht erst ab. Angezeigt wird „Eigener Update-Weg" statt „Externe Quelle". WordPress selbst fragt für solche Plugins ebenfalls nicht bei wordpress.org nach (ab 5.8). Dieses Plugin trägt deshalb selbst `Update URI: https://github.com/Michele64/wp-plugin-health-check` im Header.
 
 ## „Jetzt prüfen" mit Fortschrittsanzeige
 

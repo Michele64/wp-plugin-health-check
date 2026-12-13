@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,11 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.4.0 =
+* Les extensions avec leur propre source de mise à jour sont désormais reconnues : si une extension indique dans l'en-tête « Update URI » un hôte autre que WordPress.org (p. ex. GitHub), elle apparaît comme « Source de mise à jour propre » au lieu de « Source externe » et n'est pas vérifiée par rapport au répertoire WordPress.org. Cela vaut aussi pour État des extensions lui-même (Update URI vers son dépôt GitHub).
+* Évite les faux résultats si le répertoire contient par hasard une autre extension portant le même nom de dossier.
+* Nouveaux textes traduits en anglais, danois, italien et français.
 
 = 1.3.1 =
 * Paquet de publication allégé : les fichiers de développement (script de version, README.md, documentation développeur, fichiers sources .po/.pot) ne font plus partie du téléchargement et n'atterrissent donc plus sur les sites. Aucune modification fonctionnelle.

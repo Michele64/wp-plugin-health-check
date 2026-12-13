@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,11 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.4.0 =
+* Plugins med eget opdateringssted genkendes nu: Angiver et plugin i headeren "Update URI" en anden vært end WordPress.org (f.eks. GitHub), vises det som "Eget opdateringssted" i stedet for "Ekstern kilde" og kontrolleres ikke mod WordPress.org-kataloget. Det gælder også selve Plugin-tilstand (Update URI peger på dets GitHub-repository).
+* Forhindrer fejltræf, hvis kataloget tilfældigvis indeholder et andet plugin med samme mappenavn.
+* Nye tekster oversat til engelsk, dansk, italiensk og fransk.
 
 = 1.3.1 =
 * Slankere udgivelsespakke: Udviklingsfiler (versionsscript, README.md, udviklerdokumentation, .po/.pot-kildefiler) er ikke længere en del af downloaden og havner dermed ikke længere på webstederne. Ingen funktionsændringer.

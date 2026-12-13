@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Plugin-Zustandspruefung (wp-plugin-health-check)\n"
 "Report-Msgid-Bugs-To: https://github.com/Michele64/wp-plugin-health-check/issues\n"
-"PO-Revision-Date: 2026-12-11 10:48+0000\n"
+"PO-Revision-Date: 2026-12-13 23:26+0000\n"
 "Last-Translator: Michele Chesi\n"
 "Language-Team: English\n"
 "Language: en_GB\n"
@@ -11,31 +11,39 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: wp-plugin-health-check.php:156
+#: wp-plugin-health-check.php:157
 msgid "Täglich (Plugin-Zustandsprüfung)"
 msgstr "Daily (Plugin Health Check)"
 
-#: wp-plugin-health-check.php:160
+#: wp-plugin-health-check.php:161
 msgid "Wöchentlich (Plugin-Zustandsprüfung)"
 msgstr "Weekly (Plugin Health Check)"
 
-#: wp-plugin-health-check.php:164
+#: wp-plugin-health-check.php:165
 msgid "Monatlich (Plugin-Zustandsprüfung)"
 msgstr "Monthly (Plugin Health Check)"
 
-#: wp-plugin-health-check.php:172
+#: wp-plugin-health-check.php:173
 msgid "Täglich"
 msgstr "Daily"
 
-#: wp-plugin-health-check.php:173
+#: wp-plugin-health-check.php:174
 msgid "Wöchentlich"
 msgstr "Weekly"
 
-#: wp-plugin-health-check.php:174
+#: wp-plugin-health-check.php:175
 msgid "Monatlich"
 msgstr "Monthly"
 
-#: wp-plugin-health-check.php:350
+#: wp-plugin-health-check.php:334
+msgid ""
+"Aktualisiert sich über %s (Update URI) und nicht über WordPress.org. Die "
+"Aktualität wird nicht gegen das Verzeichnis geprüft."
+msgstr ""
+"Updates itself via %s (Update URI), not via WordPress.org. Whether it is up "
+"to date is not checked against the directory."
+
+#: wp-plugin-health-check.php:366
 msgid ""
 "Nicht mehr im Verzeichnis abrufbar. Das Plugin wurde vermutlich geschlossen "
 "— als Grund kommen ein Rückzug durch den Autor, ein Richtlinienverstoß oder "
@@ -45,7 +53,7 @@ msgstr ""
 "possible reasons include withdrawal by the author, a policy violation, or a "
 "security vulnerability."
 
-#: wp-plugin-health-check.php:352
+#: wp-plugin-health-check.php:368
 msgid ""
 "Stammt nicht aus dem WordPress.org-Verzeichnis. Bei Premium-Plugins ist das "
 "normal; die Aktualität muss dann beim Anbieter geprüft werden."
@@ -53,7 +61,7 @@ msgstr ""
 "Not sourced from the WordPress.org directory. This is normal for premium "
 "plugins; check with the vendor for how up to date it is."
 
-#: wp-plugin-health-check.php:368
+#: wp-plugin-health-check.php:384
 msgid ""
 "Seit %d Monaten kein Update. Für ein Plugin auf einer produktiven Seite ist "
 "das ein Ersatzkandidat."
@@ -61,96 +69,100 @@ msgstr ""
 "No update for %d months. For a plugin on a live site, this is a candidate "
 "for replacement."
 
-#: wp-plugin-health-check.php:374
+#: wp-plugin-health-check.php:390
 msgid "Seit %d Monaten kein Update."
 msgstr "No update for %d months."
 
-#: wp-plugin-health-check.php:384
+#: wp-plugin-health-check.php:400
 msgid "Nur bis WordPress %1$s getestet, installiert ist %2$s."
 msgstr "Only tested up to WordPress %1$s, %2$s is installed."
 
-#: wp-plugin-health-check.php:431
+#: wp-plugin-health-check.php:447
 msgid "Keine Berechtigung."
 msgstr "No permission."
 
-#: wp-plugin-health-check.php:462
+#: wp-plugin-health-check.php:478
 msgid "Unbekanntes Plugin."
 msgstr "Unknown plugin."
 
-#: wp-plugin-health-check.php:648
+#: wp-plugin-health-check.php:608
+msgid "Eigener Update-Weg"
+msgstr "Own update source"
+
+#: wp-plugin-health-check.php:690
 msgid "[%1$s] %2$d Plugins brauchen Aufmerksamkeit"
 msgstr "[%1$s] %2$d plugins need attention"
 
-#: wp-plugin-health-check.php:770
+#: wp-plugin-health-check.php:812
 msgid "Zustand"
 msgstr "Status"
 
-#: wp-plugin-health-check.php:783
+#: wp-plugin-health-check.php:825
 msgid "Einstellungen"
 msgstr "Settings"
 
-#: wp-plugin-health-check.php:798
+#: wp-plugin-health-check.php:840
 msgid "Noch nicht geprüft"
 msgstr "Not checked yet"
 
-#: wp-plugin-health-check.php:811
+#: wp-plugin-health-check.php:853
 msgid "Gepflegt"
 msgstr "Maintained"
 
-#: wp-plugin-health-check.php:812
+#: wp-plugin-health-check.php:854
 msgid "Externe Quelle"
 msgstr "External source"
 
-#: wp-plugin-health-check.php:813
+#: wp-plugin-health-check.php:855
 msgid "Prüfen"
 msgstr "Review"
 
-#: wp-plugin-health-check.php:814
+#: wp-plugin-health-check.php:856
 msgid "Handlungsbedarf"
 msgstr "Action needed"
 
-#: wp-plugin-health-check.php:826
+#: wp-plugin-health-check.php:868
 msgid "Update: %s"
 msgstr "Update: %s"
 
-#: wp-plugin-health-check.php:891
+#: wp-plugin-health-check.php:933
 msgid "Plugin-Zustandsprüfung"
 msgstr "Plugin Health Check"
 
-#: wp-plugin-health-check.php:892
+#: wp-plugin-health-check.php:934
 msgid "Plugin-Zustand"
 msgstr "Plugin Health"
 
-#: wp-plugin-health-check.php:961
+#: wp-plugin-health-check.php:1003
 msgid "Prüfung abgeschlossen."
 msgstr "Check completed."
 
-#: wp-plugin-health-check.php:976
+#: wp-plugin-health-check.php:1018
 msgid "Einstellungen gespeichert."
 msgstr "Settings saved."
 
-#: wp-plugin-health-check.php:983
+#: wp-plugin-health-check.php:1025
 msgid ""
 "Folgende E-Mail-Adresse(n) waren ungültig und wurden nicht übernommen: %s"
 msgstr "The following email address(es) were invalid and were not saved: %s"
 
-#: wp-plugin-health-check.php:995
+#: wp-plugin-health-check.php:1037
 msgid "Jetzt prüfen"
 msgstr "Check now"
 
-#: wp-plugin-health-check.php:998
+#: wp-plugin-health-check.php:1040
 msgid "Letzte Prüfung:"
 msgstr "Last checked:"
 
-#: wp-plugin-health-check.php:1001
+#: wp-plugin-health-check.php:1043
 msgid "automatisch"
 msgstr "automatic"
 
-#: wp-plugin-health-check.php:1001
+#: wp-plugin-health-check.php:1043
 msgid "manuell"
 msgstr "manual"
 
-#: wp-plugin-health-check.php:1016
+#: wp-plugin-health-check.php:1058
 msgid ""
 "Noch keine Daten. Der erste Durchlauf startet automatisch im Hintergrund, "
 "sobald WordPress das nächste Mal Cron-Aufgaben ausführt (in der Regel binnen"
@@ -161,7 +173,7 @@ msgstr ""
 " WordPress next runs its scheduled tasks (usually within a few minutes). "
 "Alternatively, start it right away with “Check now”."
 
-#: wp-plugin-health-check.php:1018
+#: wp-plugin-health-check.php:1060
 msgid ""
 "Noch keine Daten. Der erste Durchlauf ruft für jedes installierte Plugin "
 "einmal die WordPress.org-API auf und kann je nach Anzahl eine halbe bis zwei"
@@ -171,43 +183,43 @@ msgstr ""
 "installed plugin and can take anywhere from thirty seconds to two minutes "
 "depending on how many you have."
 
-#: wp-plugin-health-check.php:1032
+#: wp-plugin-health-check.php:1074
 msgid "Warnung ab"
 msgstr "Warn after"
 
-#: wp-plugin-health-check.php:1035
+#: wp-plugin-health-check.php:1077
 msgid "Monate ohne Update"
 msgstr "months without an update"
 
-#: wp-plugin-health-check.php:1039
+#: wp-plugin-health-check.php:1081
 msgid "Handlungsbedarf ab"
 msgstr "Action needed after"
 
-#: wp-plugin-health-check.php:1046
+#: wp-plugin-health-check.php:1088
 msgid "Automatische Prüfung"
 msgstr "Automatic check"
 
-#: wp-plugin-health-check.php:1050
+#: wp-plugin-health-check.php:1092
 msgid "Installierte Plugins automatisch im Hintergrund prüfen"
 msgstr "Check installed plugins automatically in the background"
 
-#: wp-plugin-health-check.php:1053
+#: wp-plugin-health-check.php:1095
 msgid "Abstand:"
 msgstr "Interval:"
 
-#: wp-plugin-health-check.php:1062
+#: wp-plugin-health-check.php:1104
 msgid "Wochentag:"
 msgstr "Weekday:"
 
-#: wp-plugin-health-check.php:1072
+#: wp-plugin-health-check.php:1114
 msgid "Tag im Monat:"
 msgstr "Day of month:"
 
-#: wp-plugin-health-check.php:1076
+#: wp-plugin-health-check.php:1118
 msgid "Uhrzeit:"
 msgstr "Time:"
 
-#: wp-plugin-health-check.php:1080
+#: wp-plugin-health-check.php:1122
 msgid ""
 "Der erste Durchlauf startet nach der Einrichtung von selbst, danach läuft "
 "die Prüfung zum gewählten Zeitpunkt über WP-Cron."
@@ -215,11 +227,11 @@ msgstr ""
 "The first run starts by itself after setup; after that the check runs at the"
 " chosen time via WP-Cron."
 
-#: wp-plugin-health-check.php:1081
+#: wp-plugin-health-check.php:1123
 msgid "Zeitzone der Website: %s."
 msgstr "Site time zone: %s."
 
-#: wp-plugin-health-check.php:1082
+#: wp-plugin-health-check.php:1124
 msgid ""
 "Die Uhrzeit ist der früheste Startzeitpunkt: WP-Cron startet die Prüfung "
 "beim ersten Seitenaufruf danach."
@@ -227,31 +239,31 @@ msgstr ""
 "The time is the earliest start: WP-Cron starts the check on the first page "
 "visit after it."
 
-#: wp-plugin-health-check.php:1088
+#: wp-plugin-health-check.php:1130
 msgid "E-Mail-Benachrichtigung"
 msgstr "Email notifications"
 
-#: wp-plugin-health-check.php:1092
+#: wp-plugin-health-check.php:1134
 msgid "Bei Handlungsbedarf per E-Mail benachrichtigen"
 msgstr "Send an email when action is required"
 
-#: wp-plugin-health-check.php:1095
+#: wp-plugin-health-check.php:1137
 msgid "name@example.com, name2@example.com"
 msgstr "name@example.com, name2@example.com"
 
-#: wp-plugin-health-check.php:1097
+#: wp-plugin-health-check.php:1139
 msgid "Empfänger"
 msgstr "Recipients"
 
-#: wp-plugin-health-check.php:1102
+#: wp-plugin-health-check.php:1144
 msgid "Nur mailen, wenn neue Befunde hinzugekommen sind"
 msgstr "Only send an email when new findings have appeared"
 
-#: wp-plugin-health-check.php:1106
+#: wp-plugin-health-check.php:1148
 msgid "Mehrere Adressen durch Komma trennen."
 msgstr "Separate multiple addresses with a comma."
 
-#: wp-plugin-health-check.php:1107
+#: wp-plugin-health-check.php:1149
 msgid ""
 "Die Mail geht nur raus, wenn tatsächlich etwas als „Handlungsbedarf\" "
 "eingestuft wurde."
@@ -259,19 +271,19 @@ msgstr ""
 "The email only goes out when something is actually flagged as \"action "
 "needed.\""
 
-#: wp-plugin-health-check.php:1108
+#: wp-plugin-health-check.php:1150
 msgid "Sie wird nach einer automatischen Prüfung verschickt."
 msgstr "It is sent after an automatic check."
 
-#: wp-plugin-health-check.php:1113
+#: wp-plugin-health-check.php:1155
 msgid "Einstellungen speichern"
 msgstr "Save settings"
 
-#: wp-plugin-health-check.php:1116
+#: wp-plugin-health-check.php:1158
 msgid "Zur Einordnung der Befunde"
 msgstr "How to read these findings"
 
-#: wp-plugin-health-check.php:1122
+#: wp-plugin-health-check.php:1164
 msgid ""
 "Der Wert „Getestet bis\" stammt aus dem Header %1$s der %2$s. Er wird vom "
 "Plugin-Autor selbst gepflegt und von niemandem überprüft — die Zahl lässt "
@@ -285,15 +297,15 @@ msgstr ""
 "based on it is a hint, not proof. When in doubt, the date of the last update"
 " says more about how well maintained a plugin actually is."
 
-#: wp-plugin-health-check.php:1148
+#: wp-plugin-health-check.php:1190
 msgid "Letzter automatischer Lauf: %s."
 msgstr "Last automatic run: %s."
 
-#: wp-plugin-health-check.php:1151
+#: wp-plugin-health-check.php:1193
 msgid "Nächster Lauf: %s."
 msgstr "Next run: %s."
 
-#: wp-plugin-health-check.php:1162
+#: wp-plugin-health-check.php:1204
 msgid ""
 "Achtung: WP-Cron scheint auf dieser Website nicht zuverlässig zu laufen "
 "(deaktiviert oder Lauf überfällig). Ohne System-Cron, der wp-cron.php "
@@ -304,51 +316,51 @@ msgstr ""
 " overdue). Without a system cron job that calls wp-cron.php regularly, the "
 "automatic check only happens when the site is visited."
 
-#: wp-plugin-health-check.php:1172
+#: wp-plugin-health-check.php:1214
 msgid "Prüfung wird vorbereitet …"
 msgstr "Preparing check …"
 
-#: wp-plugin-health-check.php:1173
+#: wp-plugin-health-check.php:1215
 msgid "Prüfe %1$d von %2$d: %3$s"
 msgstr "Checking %1$d of %2$d: %3$s"
 
-#: wp-plugin-health-check.php:1174
+#: wp-plugin-health-check.php:1216
 msgid "Bericht wird gespeichert …"
 msgstr "Saving report …"
 
-#: wp-plugin-health-check.php:1175
+#: wp-plugin-health-check.php:1217
 msgid "Die Prüfung wurde abgebrochen:"
 msgstr "The check was aborted:"
 
-#: wp-plugin-health-check.php:1275
+#: wp-plugin-health-check.php:1317
 msgid "Plugin"
 msgstr "Plugin"
 
-#: wp-plugin-health-check.php:1276
+#: wp-plugin-health-check.php:1318
 msgid "Version"
 msgstr "Version"
 
-#: wp-plugin-health-check.php:1277
+#: wp-plugin-health-check.php:1319
 msgid "Letztes Update"
 msgstr "Last updated"
 
-#: wp-plugin-health-check.php:1278
+#: wp-plugin-health-check.php:1320
 msgid "Getestet bis"
 msgstr "Tested up to"
 
-#: wp-plugin-health-check.php:1280
+#: wp-plugin-health-check.php:1322
 msgid "Befund"
 msgstr "Finding"
 
-#: wp-plugin-health-check.php:1289
+#: wp-plugin-health-check.php:1331
 msgid "inaktiv"
 msgstr "inactive"
 
-#: wp-plugin-health-check.php:1312
+#: wp-plugin-health-check.php:1354
 msgid "Geprüft gegen WordPress %s."
 msgstr "Checked against WordPress %s."
 
-#: wp-plugin-health-check.php:1313
+#: wp-plugin-health-check.php:1355
 msgid ""
 "„Externe Quelle\" heißt, dass das Plugin im Verzeichnis nicht gefunden wurde"
 " und WordPress es auch nie von dort bezogen hat — bei Premium-Plugins der "
@@ -356,3 +368,13 @@ msgid ""
 msgstr ""
 "\"External source\" means the plugin wasn't found in the directory and "
 "WordPress never got it from there either — normal for premium plugins."
+
+#: wp-plugin-health-check.php:1356
+msgid ""
+"„Eigener Update-Weg\" heißt, dass das Plugin über den Header „Update URI\" "
+"ein eigenes Update-Ziel (z. B. GitHub) angibt und deshalb nicht gegen das "
+"Verzeichnis geprüft wird."
+msgstr ""
+"“Own update source” means the plugin names its own update target (e.g. "
+"GitHub) in its “Update URI” header and is therefore not checked against the "
+"directory."
