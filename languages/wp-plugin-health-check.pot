@@ -352,3 +352,76 @@ msgid ""
 "konnte. Plugins auf GitHub werden anhand des letzten Releases und der "
 "readme.txt nach denselben Kriterien bewertet wie Verzeichnis-Plugins."
 msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Umgebung"
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Plugins"
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Komponente"
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Empfohlen"
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Aktuell"
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Unbekannt"
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "WordPress ist auf dem neuesten Stand."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Wartungs- bzw. Sicherheitsupdate auf %s verfügbar."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Neuere Hauptversion %s verfügbar."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid ""
+"Keine Update-Information vorhanden; unter Dashboard → Aktualisierungen nach "
+"Updates suchen."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Diese PHP-Version erhält keine Sicherheitsupdates mehr."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Diese PHP-Version erhält nur noch Sicherheitsupdates."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid ""
+"Diese PHP-Version ist für diese WordPress-Version zu alt (Minimum: %s)."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Wird unterstützt."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Wird unterstützt; empfohlen ist PHP %s."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid "Die PHP-Empfehlung konnte bei WordPress.org nicht abgefragt werden."
+msgstr ""
+
+#: wp-plugin-health-check.php:1500
+msgid ""
+"Die Versionsempfehlungen stammen von WordPress.org (dieselbe Quelle wie "
+"Werkzeuge → Website-Zustand)."
+msgstr ""

@@ -33,7 +33,7 @@ Updates are pulled automatically from the GitHub repository — no separate upda
 == Changelog ==
 
 = 1.5.3 =
-* The report page now shows the WordPress and PHP version of the site next to the time of the last check.
+* The report page now shows WordPress and PHP as an "Environment" table with version, recommended version, status and finding (source: WordPress.org, same as Site Health; no additional hosts).
 
 = 1.5.2 =
 * The email notification now also includes the WordPress and PHP version of the site.

@@ -13,7 +13,7 @@ A WordPress admin tool that checks every installed plugin against the WordPress.
 - Plugins on GitHub (header `Update URI` pointing to `github.com/<owner>/<repo>`) are rated by the same criteria as directory plugins, based on their latest release and the `Tested up to` line of the release's `readme.txt`; other custom update sources are labelled "Eigener Update-Weg" and not rated
 - "Check now" with a progress bar, plugin by plugin
 - The schedule repairs itself if the cron entry goes missing; the settings page shows the last and next run and warns if WP-Cron is not running reliably
-- A dedicated report page under **Tools → Plugin-Zustand**, showing the time of the last check and the site's WordPress and PHP version
+- A dedicated report page under **Tools → Plugin-Zustand**, with an "Environment" table (WordPress and PHP: version, recommended version, status) based on WordPress.org data
 
 The source strings are German; translations for English (US/GB), Danish, Italian and French are included in `/languages` (`.pot` template, `.po` sources and compiled `.mo` files; text domain `wp-plugin-health-check`).
 

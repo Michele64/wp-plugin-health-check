@@ -1158,7 +1158,6 @@ final class PZP_Plugin_Health {
 						<?php if ( ! empty( $report['source'] ) ) : ?>
 							(<?php echo 'auto' === $report['source'] ? esc_html__( 'automatisch', self::TD ) : esc_html__( 'manuell', self::TD ); ?>)
 						<?php endif; ?>
-						&middot; <?php echo esc_html( sprintf( 'WordPress %1$s / PHP %2$s', get_bloginfo( 'version' ), PHP_VERSION ) ); ?>
 					</span>
 				<?php endif; ?>
 			</form>
@@ -1414,6 +1413,141 @@ final class PZP_Plugin_Health {
 		<?php
 	}
 
+	/**
+	 * Bewertet WordPress- und PHP-Version der Website. Die Empfehlungen
+	 * stammen aus denselben Quellen wie „Werkzeuge → Website-Zustand":
+	 * dem von WordPress zwischengespeicherten Core-Update-Transient und
+	 * wp_check_php_version() (api.wordpress.org). Es entstehen keine
+	 * zusätzlichen Verbindungen zu anderen Hosts.
+	 *
+	 * @return array[] Zeilen mit name, version, recommended, level, messages.
+	 */
+	private function environment_rows() {
+		$rows = array();
+
+		// WordPress.
+		$wp_version = get_bloginfo( 'version' );
+		$wp         = array(
+			'name'        => 'WordPress',
+			'version'     => $wp_version,
+			'recommended' => '',
+			'level'       => 'info',
+			'messages'    => array(),
+		);
+
+		$core = get_site_transient( 'update_core' );
+		if ( is_object( $core ) && ! empty( $core->updates ) && is_array( $core->updates ) ) {
+			$first = reset( $core->updates );
+			if ( is_object( $first ) && ! empty( $first->current ) ) {
+				$wp['recommended'] = (string) $first->current;
+			}
+		}
+
+		if ( '' === $wp['recommended'] ) {
+			$wp['messages'][] = __( 'Keine Update-Information vorhanden; unter Dashboard → Aktualisierungen nach Updates suchen.', self::TD );
+		} elseif ( version_compare( $wp_version, $wp['recommended'], '>=' ) ) {
+			$wp['level']      = 'ok';
+			$wp['messages'][] = __( 'WordPress ist auf dem neuesten Stand.', self::TD );
+		} elseif ( $this->branch( $wp_version ) === $this->branch( $wp['recommended'] ) ) {
+			$wp['level']      = 'kritisch';
+			$wp['messages'][] = sprintf( __( 'Wartungs- bzw. Sicherheitsupdate auf %s verfügbar.', self::TD ), $wp['recommended'] );
+		} else {
+			$wp['level']      = 'warnung';
+			$wp['messages'][] = sprintf( __( 'Neuere Hauptversion %s verfügbar.', self::TD ), $wp['recommended'] );
+		}
+		$rows[] = $wp;
+
+		// PHP.
+		$php_row = array(
+			'name'        => 'PHP',
+			'version'     => PHP_VERSION,
+			'recommended' => '',
+			'level'       => 'info',
+			'messages'    => array(),
+		);
+
+		if ( ! function_exists( 'wp_check_php_version' ) && is_readable( ABSPATH . 'wp-admin/includes/misc.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/misc.php';
+		}
+		$check = function_exists( 'wp_check_php_version' ) ? wp_check_php_version() : false;
+
+		if ( ! is_array( $check ) ) {
+			$php_row['messages'][] = __( 'Die PHP-Empfehlung konnte bei WordPress.org nicht abgefragt werden.', self::TD );
+		} else {
+			$php_row['recommended'] = isset( $check['recommended_version'] ) ? (string) $check['recommended_version'] : '';
+
+			if ( isset( $check['is_acceptable'] ) && ! $check['is_acceptable'] ) {
+				$php_row['level']      = 'kritisch';
+				$php_row['messages'][] = sprintf(
+					__( 'Diese PHP-Version ist für diese WordPress-Version zu alt (Minimum: %s).', self::TD ),
+					isset( $check['minimum_version'] ) ? $check['minimum_version'] : '?'
+				);
+			} elseif ( isset( $check['is_secure'] ) && ! $check['is_secure'] ) {
+				$php_row['level']      = 'kritisch';
+				$php_row['messages'][] = __( 'Diese PHP-Version erhält keine Sicherheitsupdates mehr.', self::TD );
+			} elseif ( isset( $check['is_supported'] ) && ! $check['is_supported'] ) {
+				$php_row['level']      = 'warnung';
+				$php_row['messages'][] = __( 'Diese PHP-Version erhält nur noch Sicherheitsupdates.', self::TD );
+			} else {
+				$php_row['level'] = 'ok';
+				if ( '' !== $php_row['recommended'] && version_compare( $this->branch( PHP_VERSION ), $php_row['recommended'], '<' ) ) {
+					$php_row['messages'][] = sprintf( __( 'Wird unterstützt; empfohlen ist PHP %s.', self::TD ), $php_row['recommended'] );
+				} else {
+					$php_row['messages'][] = __( 'Wird unterstützt.', self::TD );
+				}
+			}
+		}
+		$rows[] = $php_row;
+
+		return $rows;
+	}
+
+	/** Liefert „Haupt.Neben" einer Versionsnummer (6.8.2 -> 6.8). */
+	private function branch( $version ) {
+		$parts = explode( '.', preg_replace( '/[^0-9.].*$/', '', (string) $version ) );
+		return implode( '.', array_slice( $parts, 0, 2 ) );
+	}
+
+	private function render_environment_table( $colors ) {
+		$labels = array(
+			'ok'       => __( 'Aktuell', self::TD ),
+			'info'     => __( 'Unbekannt', self::TD ),
+			'warnung'  => __( 'Prüfen', self::TD ),
+			'kritisch' => __( 'Handlungsbedarf', self::TD ),
+		);
+		?>
+		<table class="wp-list-table widefat fixed striped">
+			<thead>
+				<tr>
+					<th style="width:22%"><?php esc_html_e( 'Komponente', self::TD ); ?></th>
+					<th style="width:10%"><?php esc_html_e( 'Version', self::TD ); ?></th>
+					<th style="width:12%"><?php esc_html_e( 'Empfohlen', self::TD ); ?></th>
+					<th style="width:12%"><?php esc_html_e( 'Zustand', self::TD ); ?></th>
+					<th><?php esc_html_e( 'Befund', self::TD ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+			<?php foreach ( $this->environment_rows() as $row ) : ?>
+				<tr>
+					<td><strong><?php echo esc_html( $row['name'] ); ?></strong></td>
+					<td><?php echo esc_html( $row['version'] ); ?></td>
+					<td><?php echo $row['recommended'] ? esc_html( $row['recommended'] ) : '&ndash;'; ?></td>
+					<td>
+						<strong style="color:<?php echo esc_attr( $colors[ $row['level'] ] ); ?>">
+							<?php echo esc_html( $labels[ $row['level'] ] ); ?>
+						</strong>
+					</td>
+					<td><?php echo esc_html( implode( ' ', $row['messages'] ) ); ?></td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
+		<p class="description">
+			<?php esc_html_e( 'Die Versionsempfehlungen stammen von WordPress.org (dieselbe Quelle wie Werkzeuge → Website-Zustand).', self::TD ); ?>
+		</p>
+		<?php
+	}
+
 	private function render_table( $report ) {
 		$colors = array(
 			'ok'       => '#008a20',
@@ -1428,6 +1562,10 @@ final class PZP_Plugin_Health {
 			'kritisch' => __( 'Handlungsbedarf', self::TD ),
 		);
 		?>
+		<h2><?php esc_html_e( 'Umgebung', self::TD ); ?></h2>
+		<?php $this->render_environment_table( $colors ); ?>
+
+		<h2><?php esc_html_e( 'Plugins', self::TD ); ?></h2>
 		<table class="wp-list-table widefat fixed striped">
 			<thead>
 				<tr>

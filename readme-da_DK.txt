@@ -33,7 +33,7 @@ Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdater
 == Changelog ==
 
 = 1.5.3 =
-* Rapportsiden viser nu webstedets WordPress- og PHP-version ved siden af tidspunktet for den seneste kontrol.
+* Rapportsiden viser nu WordPress og PHP som tabellen "Miljø" med version, anbefalet version, tilstand og resultat (kilde: WordPress.org, som Webstedets tilstand; ingen yderligere værter).
 
 = 1.5.2 =
 * E-mailnotifikationen angiver nu også webstedets WordPress- og PHP-version.

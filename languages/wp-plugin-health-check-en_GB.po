@@ -388,3 +388,80 @@ msgstr ""
 "“Update URI” header and its freshness could not be checked. Plugins on "
 "GitHub are rated by their latest release and readme.txt using the same "
 "criteria as directory plugins."
+
+#: wp-plugin-health-check.php:1500
+msgid "Umgebung"
+msgstr "Environment"
+
+#: wp-plugin-health-check.php:1500
+msgid "Plugins"
+msgstr "Plugins"
+
+#: wp-plugin-health-check.php:1500
+msgid "Komponente"
+msgstr "Component"
+
+#: wp-plugin-health-check.php:1500
+msgid "Empfohlen"
+msgstr "Recommended"
+
+#: wp-plugin-health-check.php:1500
+msgid "Aktuell"
+msgstr "Up to date"
+
+#: wp-plugin-health-check.php:1500
+msgid "Unbekannt"
+msgstr "Unknown"
+
+#: wp-plugin-health-check.php:1500
+msgid "WordPress ist auf dem neuesten Stand."
+msgstr "WordPress is up to date."
+
+#: wp-plugin-health-check.php:1500
+msgid "Wartungs- bzw. Sicherheitsupdate auf %s verfügbar."
+msgstr "Maintenance or security update to %s available."
+
+#: wp-plugin-health-check.php:1500
+msgid "Neuere Hauptversion %s verfügbar."
+msgstr "Newer major version %s available."
+
+#: wp-plugin-health-check.php:1500
+msgid ""
+"Keine Update-Information vorhanden; unter Dashboard → Aktualisierungen nach "
+"Updates suchen."
+msgstr ""
+"No update information available; check for updates under Dashboard → "
+"Updates."
+
+#: wp-plugin-health-check.php:1500
+msgid "Diese PHP-Version erhält keine Sicherheitsupdates mehr."
+msgstr "This PHP version no longer receives security updates."
+
+#: wp-plugin-health-check.php:1500
+msgid "Diese PHP-Version erhält nur noch Sicherheitsupdates."
+msgstr "This PHP version only receives security updates."
+
+#: wp-plugin-health-check.php:1500
+msgid ""
+"Diese PHP-Version ist für diese WordPress-Version zu alt (Minimum: %s)."
+msgstr "This PHP version is too old for this WordPress version (minimum: %s)."
+
+#: wp-plugin-health-check.php:1500
+msgid "Wird unterstützt."
+msgstr "Supported."
+
+#: wp-plugin-health-check.php:1500
+msgid "Wird unterstützt; empfohlen ist PHP %s."
+msgstr "Supported; PHP %s is recommended."
+
+#: wp-plugin-health-check.php:1500
+msgid "Die PHP-Empfehlung konnte bei WordPress.org nicht abgefragt werden."
+msgstr "The PHP recommendation could not be retrieved from WordPress.org."
+
+#: wp-plugin-health-check.php:1500
+msgid ""
+"Die Versionsempfehlungen stammen von WordPress.org (dieselbe Quelle wie "
+"Werkzeuge → Website-Zustand)."
+msgstr ""
+"The version recommendations come from WordPress.org (the same source as "
+"Tools → Site Health)."

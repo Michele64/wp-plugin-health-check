@@ -33,7 +33,7 @@ Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — n
 == Changelog ==
 
 = 1.5.3 =
-* La pagina del rapporto mostra ora la versione di WordPress e di PHP del sito accanto all'ora dell'ultimo controllo.
+* La pagina del rapporto mostra ora WordPress e PHP in una tabella «Ambiente» con versione, versione consigliata, stato e riscontro (fonte: WordPress.org, come Salute del sito; nessun host aggiuntivo).
 
 = 1.5.2 =
 * L'e-mail di notifica indica ora anche la versione di WordPress e di PHP del sito.
