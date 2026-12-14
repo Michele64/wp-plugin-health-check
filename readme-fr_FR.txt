@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,8 +32,11 @@ Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub �
 
 == Changelog ==
 
-= 1.5.3 =
+= 1.5.4 =
 * La page du rapport affiche désormais WordPress et PHP dans un tableau « Environnement » avec version, version recommandée, état et constat (source : WordPress.org, comme Santé du site ; aucun hôte supplémentaire).
+
+= 1.5.3 =
+* La page du rapport affiche désormais la version de WordPress et de PHP du site à côté de l'heure de la dernière vérification.
 
 = 1.5.2 =
 * L'e-mail de notification indique désormais aussi la version de WordPress et de PHP du site.

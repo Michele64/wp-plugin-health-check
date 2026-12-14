@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,8 +32,11 @@ Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdater
 
 == Changelog ==
 
-= 1.5.3 =
+= 1.5.4 =
 * Rapportsiden viser nu WordPress og PHP som tabellen "Miljø" med version, anbefalet version, tilstand og resultat (kilde: WordPress.org, som Webstedets tilstand; ingen yderligere værter).
+
+= 1.5.3 =
+* Rapportsiden viser nu webstedets WordPress- og PHP-version ved siden af tidspunktet for den seneste kontrol.
 
 = 1.5.2 =
 * E-mailnotifikationen angiver nu også webstedets WordPress- og PHP-version.
