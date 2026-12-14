@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.5.2 =
+* L'e-mail de notification indique désormais aussi la version de WordPress et de PHP du site.
 
 = 1.5.1 =
 * Le lien « Page d'accueil de l'extension » (liste des extensions et fenêtre de détails) pointe désormais vers le dépôt GitHub au lieu de chesi.net (en-tête « Plugin URI »).
