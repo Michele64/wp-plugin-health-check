@@ -1,6 +1,6 @@
 <?php
 /**
- * Räumt beim Löschen des Plugins alle gespeicherten Daten auf.
+ * Removes all stored data when the plugin is deleted.
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

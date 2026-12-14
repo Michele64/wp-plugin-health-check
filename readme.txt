@@ -1,149 +1,152 @@
-=== Plugin-Zustandsprüfung ===
+=== Plugin Health Check ===
 Contributors: michelechesi
-Tags: plugins, wartung, sicherheit, updates
+Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.6
+Stable tag: 1.5.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
+Checks every installed plugin against the WordPress.org directory and flags closed, orphaned, or long-unmaintained plugins.
 
 == Description ==
 
-Die Plugin-Zustandsprüfung durchsucht bei jedem Prüflauf alle installierten Plugins und gleicht sie mit dem WordPress.org-Verzeichnis ab. Dabei werden erkannt:
+On every check, Plugin Health Check scans all installed plugins and compares them against the WordPress.org directory. It detects:
 
-* Plugins, die aus dem Verzeichnis entfernt wurden (z. B. wegen Sicherheitslücken oder Richtlinienverstößen)
-* Plugins, die seit vielen Monaten kein Update mehr erhalten haben
-* Plugins, die nur mit einer deutlich älteren WordPress-Version getestet wurden
+* Plugins that have been removed from the directory (e.g. due to security issues or policy violations)
+* Plugins that haven't received an update in many months
+* Plugins only tested against a noticeably older WordPress version
 
-Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-Übersicht sowie auf einer eigenen Berichtsseite unter **Werkzeuge → Plugin-Zustand**. Die Schwellenwerte für "Prüfen" und "Handlungsbedarf" lassen sich frei einstellen. Nach der Einrichtung prüft das Plugin von selbst: Der erste Durchlauf startet automatisch, danach läuft die Prüfung im eingestellten Abstand (täglich, wöchentlich oder monatlich) im Hintergrund. Die E-Mail-Benachrichtigung bei Handlungsbedarf ist standardmäßig aktiv und lässt sich in den Einstellungen anpassen oder deaktivieren.
+Results show up directly as an extra column in the regular Plugins list, as well as on a dedicated report page under **Tools → Plugin Health**. The thresholds for "Review" and "Action needed" can be set freely. After setup the plugin checks by itself: the first run starts automatically, after that the check runs in the background at the chosen interval (daily, weekly or monthly). Email notifications when action is needed are on by default and can be adjusted or turned off in the settings.
 
-**Hinweis zum "Getestet bis"-Wert:** Dieser Wert wird vom jeweiligen Plugin-Autor selbst gepflegt und von niemandem überprüft. Ein Befund dazu ist ein Hinweis, kein Beweis — das Datum des letzten Updates sagt in der Regel mehr über den tatsächlichen Pflegezustand aus.
+**A note on the "Tested up to" value:** this value is maintained by the plugin author themselves and isn't checked by anyone else. A finding based on it is a hint, not proof — the date of the last update usually says more about how well a plugin is actually maintained.
 
 == Installation ==
 
-1. Die aktuelle ZIP-Datei aus dem [GitHub-Repository](https://github.com/Michele64/wp-plugin-health-check/releases) herunterladen
-2. Unter **Plugins → Installieren → Plugin hochladen** hochladen, oder in `wp-content/plugins/` entpacken
-3. Plugin aktivieren
+1. Download the current ZIP from the [GitHub repository](https://github.com/Michele64/wp-plugin-health-check/releases)
+2. Upload it under **Plugins → Add New → Upload Plugin**, or unzip it into `wp-content/plugins/`
+3. Activate the plugin
 
-Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
+Updates are pulled automatically from the GitHub repository — no separate update server needed.
 
 == Changelog ==
 
+= 1.5.7 =
+* English is now the source language and the display name is “Plugin Health Check” (German, Danish, Italian and French as translations); the update checker is upgraded to 6.x and the “View details” popup now also falls back to the same language (e.g. de_AT shows the German text).
+
 = 1.5.6 =
-* Der Update-Checker wird nur noch im Backend, bei Cron und in WP-CLI geladen; im Frontend entfallen damit die Updater-Dateien pro Aufruf.
+* The update checker is now only loaded in the backend, on cron and in WP-CLI; the frontend no longer loads the updater files on every request.
 
 = 1.5.5 =
-* Die E-Mail-Benachrichtigung meldet jetzt auch ein veraltetes WordPress oder PHP (Zustand „Handlungsbedarf" in der Tabelle „Umgebung"), nicht nur kritische Plugins. Wie bei Plugins gilt „nur bei neuen Befunden".
+* The email notification now also reports outdated WordPress or PHP (status "action needed" in the "Environment" table), not just critical plugins. As with plugins, "only when new findings" applies.
 
 = 1.5.4 =
-* Die Berichtsseite zeigt WordPress und PHP jetzt als Tabelle „Umgebung" mit Version, empfohlener Version, Zustand und Befund (Quelle: WordPress.org, wie „Website-Zustand"; keine zusätzlichen Hosts).
+* The report page now shows WordPress and PHP as an "Environment" table with version, recommended version, status and finding (source: WordPress.org, same as Site Health; no additional hosts).
 
 = 1.5.3 =
-* Die Berichtsseite zeigt neben dem Zeitpunkt der letzten Prüfung jetzt auch die WordPress- und PHP-Version der Website.
+* The report page now shows the WordPress and PHP version of the site next to the time of the last check.
 
 = 1.5.2 =
-* Die E-Mail-Benachrichtigung nennt jetzt zusätzlich die WordPress- und die PHP-Version der Website.
+* The email notification now also includes the WordPress and PHP version of the site.
 
 = 1.5.1 =
-* Der Link „Plugin-Homepage" (Plugin-Liste und Details-Fenster) zeigt jetzt auf das GitHub-Repository statt auf chesi.net (Header „Plugin URI").
+* The "Plugin Homepage" link (plugin list and details window) now points to the GitHub repository instead of chesi.net ("Plugin URI" header).
 
 = 1.5.0 =
-* Plugins auf GitHub werden jetzt nach denselben Kriterien bewertet wie Plugins aus dem WordPress.org-Verzeichnis: Das Datum des letzten Releases und „Tested up to" aus der readme.txt des Releases ersetzen die Verzeichnisdaten. Ein aktuell gepflegtes GitHub-Plugin erscheint damit als „Gepflegt", ein lange nicht aktualisiertes als „Prüfen" bzw. „Handlungsbedarf". Das gilt auch für die Plugin-Zustandsprüfung selbst.
-* Die Abfrage nutzt den Release-Feed und raw.githubusercontent.com und belastet das strenge Abfragelimit der GitHub-API nicht; nur bei Repositories ohne Release wird die API (mit Token, falls definiert) als Rückfall genutzt.
-* Ist GitHub nicht erreichbar, erscheint „Eigener Update-Weg" (Info) statt eines Alarms. Plugins mit Update URI auf einen anderen Host werden weiterhin nicht bewertet.
-* Neue Texte auf Englisch, Dänisch, Italienisch und Französisch übersetzt.
+* Plugins on GitHub are now rated by the same criteria as plugins from the WordPress.org directory: the date of the latest release and "Tested up to" from the release's readme.txt replace the directory data. A currently maintained GitHub plugin therefore shows as "Maintained", one that has not been updated for a long time as "Review" or "Action needed". This also applies to Plugin Health Check itself.
+* The lookup uses the release feed and raw.githubusercontent.com and does not touch GitHub's strict API rate limit; only repositories without a release fall back to the API (with the token, if defined).
+* If GitHub cannot be reached, "Own update source" (info) is shown instead of an alarm. Plugins whose Update URI points to another host are still not rated.
+* New texts translated into English, Danish, Italian and French.
 
 = 1.4.0 =
-* Plugins mit eigenem Update-Weg werden jetzt erkannt: Gibt ein Plugin im Header „Update URI" einen anderen Host als WordPress.org an (z. B. GitHub), erscheint es als „Eigener Update-Weg" statt als „Externe Quelle" und wird nicht gegen das WordPress.org-Verzeichnis geprüft. Das gilt auch für die Plugin-Zustandsprüfung selbst (Update URI auf ihr GitHub-Repository).
-* Verhindert Fehltreffer, falls im Verzeichnis zufällig ein anderes Plugin mit gleichem Ordnernamen existiert.
-* Neue Texte auf Englisch, Dänisch, Italienisch und Französisch übersetzt.
+* Plugins with their own update source are now recognised: if a plugin names a host other than WordPress.org in its "Update URI" header (e.g. GitHub), it is shown as "Own update source" instead of "External source" and is not checked against the WordPress.org directory. This also applies to Plugin Health Check itself (Update URI pointing to its GitHub repository).
+* Prevents false matches if the directory happens to contain a different plugin with the same folder name.
+* New texts translated into English, Danish, Italian and French.
 
 = 1.3.1 =
-* Release-Paket verschlankt: Entwicklungsdateien (Versionsskript, README.md, Entwicklerdoku, .po/.pot-Quelldateien) sind nicht mehr im Download enthalten und landen damit nicht mehr auf den Websites. Keine Funktionsänderung.
+* Slimmer release package: development files (version script, README.md, developer docs, .po/.pot source files) are no longer part of the download and therefore no longer end up on the websites. No functional changes.
 
 = 1.3.0 =
-* Prüfzeitpunkt einstellbar: Uhrzeit (Standard 03:00 Uhr, in der Zeitzone der Website), bei „wöchentlich" zusätzlich der Wochentag, bei „monatlich" der Tag im Monat (1–28). Der Zeitplan besteht jetzt aus einem einzelnen „nächsten Termin", der nach jedem Lauf neu berechnet wird, statt aus einem festen Intervall — so bleiben Uhrzeit, Wochentag und Monatstag exakt erhalten (auch bei Sommer-/Winterzeit).
-* Bestehende Installationen werden beim ersten Aufruf des Dashboards auf den nächsten Termin nach den neuen Einstellungen umgestellt (Standard: Montag 03:00 Uhr bei „wöchentlich").
-* Zeitangaben („Letzte Prüfung", „Nächster Lauf") werden jetzt in der Zeitzone der Website angezeigt; bisher konnten sie um die Zeitzonenverschiebung falsch sein.
-* Der nächste Termin wird vor dem Lauf eingeplant, der Zeitplan bleibt also auch erhalten, wenn ein Lauf scheitert oder gesperrt ist.
+* Configurable check time: time of day (default 03:00, in the site's time zone), plus the weekday for "weekly" and the day of the month (1–28) for "monthly". The schedule is now a single "next date" recalculated after every run instead of a fixed interval, so time, weekday and day of month are kept exactly (also across daylight saving changes).
+* Existing installations are switched to the next date according to the new settings on the first dashboard visit (default: Monday 03:00 for "weekly").
+* Times ("Last check", "Next run") are now displayed in the site's time zone; previously they could be off by the time zone offset.
+* The next date is scheduled before the run, so the schedule survives even if a run fails or is locked.
 
 = 1.2.1 =
-* Kompatibilität: „Tested up to" auf WordPress 7.2 angehoben (7.2 erschien am 8. Dezember 2026). Keine Funktionsänderung.
+* Compatibility: "Tested up to" raised to WordPress 7.2 (7.2 was released on December 8, 2026). No functional changes.
 
 = 1.2.0 =
-* Automatische Prüfung: Nach der Einrichtung prüft das Plugin jetzt selbstständig. Der erste Durchlauf startet kurz nach der Aktivierung von allein, danach läuft die Prüfung im eingestellten Abstand (täglich, wöchentlich oder monatlich; Standard: wöchentlich). Die automatische Prüfung ist jetzt eine eigene Einstellung und nicht mehr an die E-Mail-Benachrichtigung gekoppelt.
-* Der Bericht wird jetzt dauerhaft gespeichert statt nach einer Woche zu verfallen — bisher war er bei monatlicher Prüfung in drei von vier Wochen leer.
-* Der Zeitplan repariert sich selbst: Fehlt der Cron-Eintrag oder passt er nicht zu den Einstellungen, wird er beim nächsten Aufruf des Dashboards neu angelegt (auch nach einem Update über den Update-Checker, bei dem das Plugin nicht neu aktiviert wird).
-* E-Mail: Neue Option „Nur mailen, wenn neue Befunde hinzugekommen sind" (Standard: an), damit tägliche oder wöchentliche Prüfungen nicht jedes Mal dieselbe Mail verschicken.
-* Einstellungsseite zeigt letzten und nächsten automatischen Lauf und warnt, wenn WP-Cron nicht zuverlässig läuft.
-* „Jetzt prüfen" zeigt jetzt eine Fortschrittsanzeige (Plugin für Plugin); ohne JavaScript bleibt das normale Formular als Rückfall.
-* Prüfläufe sperren sich gegenseitig, damit Cron und manueller Lauf nicht gleichzeitig prüfen.
-* Beim Löschen des Plugins werden alle gespeicherten Daten entfernt (uninstall.php).
-* Übersetzungen für die neuen Texte (en, da, it, fr) ergänzt; die .po-Quelldateien liegen jetzt bei.
-* bump-version.sh setzt die Version jetzt auch in den readme-{locale}.txt.
+* Automatic checks: after setup the plugin now checks by itself. The first run starts on its own shortly after activation, after that the check runs at the chosen interval (daily, weekly or monthly; default: weekly). The automatic check is now a separate setting and no longer tied to the email notification.
+* The report is now stored permanently instead of expiring after one week — previously, with a monthly check, the report was empty for three out of four weeks.
+* The schedule repairs itself: if the cron entry is missing or does not match the settings, it is recreated on the next dashboard visit (also after an update via the update checker, where the plugin is not re-activated).
+* Email: new option "Only send an email when new findings have appeared" (default: on), so daily or weekly checks don't send the same email every time.
+* The settings page shows the last and next automatic run and warns when WP-Cron is not running reliably.
+* "Check now" now shows a progress bar (plugin by plugin); without JavaScript the regular form remains as a fallback.
+* Scans lock each other out so that cron and a manual run never check at the same time.
+* All stored data is removed when the plugin is deleted (uninstall.php).
+* Translations for the new texts (en, da, it, fr) added; the .po source files are now included.
+* bump-version.sh now also sets the version in the readme-{locale}.txt files.
 
 = 1.1.14 =
-* Das "Details anzeigen"-Popup (Beschreibung, Installation, Changelog, Upgrade-Hinweise) wird jetzt ebenfalls lokalisiert, statt immer die deutsche readme.txt zu zeigen. Dafür liegt je unterstützter Sprache eine eigene readme-{locale}.txt im selben Format bei, die der Update-Checker automatisch passend zur Website-Sprache einliest. Außerdem wird jetzt auch die kurze Beschreibung unter dem Plugin-Namen in der Plugin-Liste übersetzt.
-* Neue Sektion "Upgrade Notice" in der readme.txt ergänzt (gab es bisher gar nicht)
+* The "View Details" popup (Description, Installation, Changelog, Upgrade Notice) is now localized too, instead of always showing the German readme.txt. A matching readme-{locale}.txt in the same format ships for each supported language and is picked up automatically based on the site language. The short description under the plugin name in the Plugins list is now translated as well.
+* Added an "Upgrade Notice" section to the readme (there wasn't one before)
 
 = 1.1.13 =
-* Übersetzungen für Dänisch (da_DK), Italienisch (it_IT) und Französisch (fr_FR) ergänzt
+* Added Danish, Italian, and French translations
 
 = 1.1.12 =
-* Englische Übersetzung ergänzt (en_US und en_GB). Bisher gab es im /languages-Ordner nur die .pot-Vorlage, keine kompilierte .mo-Datei — da die Quelltexte selbst auf Deutsch sind, zeigte jede nicht-deutsche Seite mangels Übersetzung die deutschen Originaltexte.
+* Added an English translation (en_US and en_GB). Previously the /languages folder only contained the .pot template, no compiled .mo file — since the source strings themselves are in German, any non-German site showed the German original text for lack of a translation.
 
 = 1.1.11 =
-* Nachbesserung zu 1.1.10: Scroll-zu-oben nach "Jetzt prüfen" griff nicht zuverlässig, weil er zu früh (vor späterer Browser-eigener Wiederherstellung) ausgeführt wurde. Wird jetzt zusätzlich beim load-Event und mit kurzer Verzögerung erzwungen; die Redirect-URL ist außerdem pro Scan eindeutig (Zeitstempel statt fixem Wert).
+* Follow-up to 1.1.10: scrolling to the top after "Check now" didn't work reliably because it ran too early, before the browser's own later scroll restoration kicked in. It's now also forced on the load event and after a short delay; the redirect URL is also unique per scan (timestamp instead of a fixed value).
 
 = 1.1.10 =
-* Bug behoben: Nach "Jetzt prüfen" landete die Seite an der zuletzt besuchten Scrollposition statt oben beim frischen Report, weil die Redirect-URL bei jedem Scan identisch ist und der Browser dafür seine gemerkte Scrollposition wiederherstellt. Scroll wird jetzt explizit auf den Seitenanfang gesetzt.
+* Fixed: after "Check now" the page landed at the last-visited scroll position instead of at the fresh report, because the redirect URL is identical on every scan and the browser restores its remembered scroll position for it. Scroll is now explicitly reset to the top of the page.
 
 = 1.1.9 =
-* Bug behoben: Nach dem Speichern der Einstellungen sprang die Seite an den Anfang statt zur Einstellungen-Sektion zurückzukehren (Redirect ohne Sprungmarke)
+* Fixed: after saving settings the page jumped to the top instead of returning to the settings section (redirect was missing its anchor)
 
 = 1.1.8 =
-* E-Mail-Benachrichtigung unterstützt jetzt mehrere, kommagetrennte Empfängeradressen. Jede Adresse wird einzeln validiert; ungültige Adressen werden beim Speichern verworfen und als Hinweis angezeigt.
+* Email notifications now support multiple, comma-separated recipient addresses. Each address is validated individually; invalid addresses are discarded on save and flagged with a notice.
 
 = 1.1.7 =
-* Fehlerhafte "Handlungsbedarf"-Meldung für Plugins mit eigenem Update-Checker (z. B. dieses Plugin selbst über GitHub) behoben: Der Abgleich "im WordPress.org-Verzeichnis bekannt" prüfte bisher nur, ob überhaupt ein Eintrag im update_plugins-Transient existiert — der wird aber auch von Drittanbieter-Updatern befüllt, nicht nur von WordPress.org selbst. Jetzt wird zusätzlich das id-Format ("w.org/plugins/…") geprüft, das nur echte wordpress.org-Einträge tragen.
+* Fixed an incorrect "Action needed" result for plugins that ship their own update checker (including this plugin itself, via GitHub): the "known to the WordPress.org directory" check previously only looked for any entry in the update_plugins transient — but that transient is also populated by third-party updaters, not just WordPress.org. It now additionally checks for the "w.org/plugins/…" id format that only genuine wordpress.org entries carry.
 
 = 1.1.6 =
-* Optionale GitHub-Authentifizierung für den Update-Checker ergänzt (Konstante WPHC_GITHUB_TOKEN in wp-config.php), um 403-Fehler durch GitHub-Rate-Limiting bzw. IP-basierte Abuse-Detection bei Shared Hosting zu vermeiden
+* Added optional GitHub authentication for the update checker (WPHC_GITHUB_TOKEN constant in wp-config.php) to avoid 403 errors from GitHub rate limiting or IP-based abuse detection on shared hosting
 
 = 1.1.5 =
-* E-Mail-Benachrichtigung ist jetzt standardmäßig aktiviert (galt zuvor: deaktiviert)
-* Aktivierungs-Hook ergänzt, damit der Cron bei einer frischen Installation auch tatsächlich passend zum Standard eingerichtet wird
+* Email notifications are now enabled by default (previously: disabled)
+* Added an activation hook so the cron is actually set up to match the default on a fresh install
 
 = 1.1.4 =
-* Standard für E-Mail-Benachrichtigungshäufigkeit auf "monatlich" geändert (galt zuvor: "wöchentlich")
+* Changed the default email notification frequency to "monthly" (previously: "weekly")
 
 = 1.1.3 =
-* Versionsnummer wird jetzt dynamisch aus dem Plugin-Header gelesen, statt zusätzlich fest im Code zu stehen
-* "Tested up to" auf 7.1 aktualisiert
+* The version number is now read dynamically from the plugin header instead of also being hardcoded
+* Updated "Tested up to" to 7.1
 
 = 1.1.2 =
-* Erster Release über das öffentliche GitHub-Repo mit automatischen Updates (Plugin Update Checker)
-* Mehrsprachigkeit vorbereitet: alle sichtbaren Texte über die Text Domain "wp-plugin-health-check" übersetzbar gemacht
-* README.md und readme.txt ergänzt
+* First release via the public GitHub repo with automatic updates (Plugin Update Checker)
+* Prepared for multiple languages: all visible strings are translatable via the "wp-plugin-health-check" text domain
+* Added README.md and readme.txt
 
-Frühere Versionshinweise (vor dem Umzug auf GitHub) sind nicht mehr im Detail dokumentiert. Ältere Commits sind im [GitHub-Commit-Verlauf](https://github.com/Michele64/wp-plugin-health-check/commits/main) nachvollziehbar.
+Earlier release notes (before the move to GitHub) aren't documented in detail. Older commits can be found in the [GitHub commit history](https://github.com/Michele64/wp-plugin-health-check/commits/main).
 
 == Upgrade Notice ==
 
 = 1.3.0 =
-Die automatische Prüfung läuft jetzt zu einer einstellbaren Uhrzeit (Standard: montags 03:00 Uhr bei „wöchentlich"). Der Termin wird beim ersten Dashboard-Aufruf nach dem Update neu gesetzt; Anpassung unter Werkzeuge → Plugin-Zustand → Einstellungen.
+The automatic check now runs at a configurable time (default: Mondays 03:00 for "weekly"). The date is reset on the first dashboard visit after the update; adjust it under Tools → Plugin Health → Settings.
 
 = 1.2.0 =
-Das Plugin prüft nach der Einrichtung jetzt selbstständig (Standard: wöchentlich, Erstlauf automatisch). Bestehende Installationen behalten ihr bisheriges Verhalten: war die E-Mail-Benachrichtigung aus, bleibt auch die automatische Prüfung aus — sie lässt sich unter Werkzeuge → Plugin-Zustand → Einstellungen aktivieren.
+After setup the plugin now checks by itself (default: weekly, first run automatic). Existing installations keep their previous behaviour: if the email notification was off, the automatic check stays off as well — enable it under Tools → Plugin Health → Settings.
 
 = 1.1.13 =
-Ergänzt Übersetzungen für Dänisch, Italienisch und Französisch. Kein Handlungsbedarf.
+Adds Danish, Italian, and French translations. No action needed.
 
 = 1.1.8 =
-Die E-Mail-Benachrichtigung akzeptiert jetzt eine kommagetrennte Liste von Adressen. Wer bisher nur eine einzelne Adresse genutzt hat, muss nichts ändern.
+Email notifications now accept a comma-separated list of addresses. If you only ever used a single address, nothing changes for you.
 
 = 1.1.6 =
-Zeigt der Update-Check einen GitHub-403-Fehler, kannst du jetzt WPHC_GITHUB_TOKEN in der wp-config.php setzen, um das zu beheben — Details siehe README des Plugins.
+If update checks show a GitHub 403 error, you can now set WPHC_GITHUB_TOKEN in wp-config.php to fix it — see the plugin's README for details.

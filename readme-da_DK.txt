@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.6
+Stable tag: 1.5.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.5.7 =
+* Engelsk er nu kildesproget, og visningsnavnet er „Plugin Health Check“ (tysk, dansk, italiensk og fransk som oversættelser); opdateringskontrollen er opgraderet til 6.x, og „Se detaljer“-popup'en falder nu også tilbage til samme sprog (fx viser de_AT den tyske tekst).
 
 = 1.5.6 =
 * Opdateringskontrollen indlæses nu kun i backend, ved cron og i WP-CLI; frontend indlæser ikke længere opdateringsfilerne ved hver forespørgsel.

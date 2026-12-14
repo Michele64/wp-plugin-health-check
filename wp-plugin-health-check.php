@@ -1,10 +1,10 @@
 <?php
 /**
- * Plugin Name:       Plugin-Zustandsprüfung
+ * Plugin Name:       Plugin Health Check
  * Plugin URI:        https://github.com/Michele64/wp-plugin-health-check
  * Update URI:        https://github.com/Michele64/wp-plugin-health-check
- * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.5.6
+ * Description:       Checks all installed plugins against the WordPress.org directory and reports closed, abandoned or long-unmaintained plugins.
+ * Version:           1.5.7
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -19,79 +19,140 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Automatic updates via the public GitHub repo.
+ * Automatic updates via GitHub releases (Plugin Update Checker 6.x, bundled in lib/).
  *
- * Only called in the backend, on cron and in WP-CLI (see below): updates are only
- * checked and installed there, so the frontend does not load the updater files.
+ * Only initialised in the backend and on cron, so the frontend is not slowed down.
+ * Optional: define( 'WPHC_GITHUB_TOKEN', 'github_pat_...' ) in wp-config.php (rate limit / private repo).
  */
 function pzp_init_updater() {
-	if ( ! file_exists( __DIR__ . '/vendor/plugin-update-checker/plugin-update-checker.php' ) ) {
+	if ( ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 		return;
 	}
-	require_once __DIR__ . '/vendor/plugin-update-checker/plugin-update-checker.php';
+	$loader = __DIR__ . '/lib/plugin-update-checker/plugin-update-checker.php';
+	if ( ! is_readable( $loader ) ) {
+		return;
+	}
+	require_once $loader;
 
-	$pzp_update_checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
+	$checker = \YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
 		'https://github.com/Michele64/wp-plugin-health-check/',
 		__FILE__,
 		'wp-plugin-health-check'
 	);
-
-	// Optionales GitHub-Token gegen 403-Fehler (Rate-Limit/Abuse-Detection bei
-	// Shared-Hosting-IPs). Token je Seite über wp-config.php-Konstante setzen:
-	// define( 'WPHC_GITHUB_TOKEN', 'github_pat_...' );
+	$checker->setBranch( 'main' );
+	$checker->getVcsApi()->enableReleaseAssets();
 	if ( defined( 'WPHC_GITHUB_TOKEN' ) && WPHC_GITHUB_TOKEN ) {
-		$pzp_update_checker->setAuthentication( WPHC_GITHUB_TOKEN );
+		$checker->setAuthentication( WPHC_GITHUB_TOKEN );
 	}
+	// "View details" popup: replace the sections with the localized readme-<locale>.txt.
+	$checker->addResultFilter( 'pzp_localize_plugin_info' );
+}
+add_action( 'init', 'pzp_init_updater', 20 );
 
-	// Das "Details anzeigen"-Popup speist sich aus der readme.txt (Description,
-	// Installation, Changelog, Upgrade Notice) — die aber nur auf Deutsch
-	// existiert. Liegt für die aktuelle Website-Sprache eine eigene
-	// readme-{locale}.txt im selben Format daneben, wird sie stattdessen
-	// geparst (mit dem ohnehin schon geladenen PucReadmeParser) und ersetzt
-	// diese Abschnitte. Fehlt die Datei (z. B. für Deutsch selbst oder eine
-	// nicht übersetzte Locale), bleibt es beim deutschen Original aus PUC.
-	$pzp_update_checker->addResultFilter(
-		function ( $info ) {
-			$locale = function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale();
-			$file   = __DIR__ . '/readme-' . $locale . '.txt';
-
-			if ( ! file_exists( $file ) || ! class_exists( 'PucReadmeParser' ) ) {
-				return $info;
-			}
-
-			$parser = new PucReadmeParser();
-			$parsed = $parser->parse_readme_contents( file_get_contents( $file ) );
-
-			if ( ! empty( $parsed['sections'] ) ) {
-				$info->sections = array_merge( (array) $info->sections, $parsed['sections'] );
-			}
-			if ( isset( $parsed['upgrade_notice'][ $info->version ] ) ) {
-				$info->upgrade_notice = $parsed['upgrade_notice'][ $info->version ];
-			}
-
+/**
+ * Replaces the plugin-info sections with those of readme-<locale>.txt (same-language fallback).
+ *
+ * @param object      $info     Plugin info from the update checker.
+ * @param object|null $response Raw API response (unused).
+ * @return object
+ */
+function pzp_localize_plugin_info( $info, $response = null ) {
+	if ( ! is_object( $info ) || ! isset( $info->sections ) ) {
+		return $info;
+	}
+	$locale = determine_locale();
+	$file   = __DIR__ . '/readme-' . $locale . '.txt';
+	if ( ! is_readable( $file ) ) {
+		$same = glob( __DIR__ . '/readme-' . substr( $locale, 0, 2 ) . '_*.txt' );
+		if ( empty( $same ) ) {
 			return $info;
 		}
+		$file = $same[0];
+	}
+	$names = array(
+		'description'    => 'description',
+		'installation'   => 'installation',
+		'changelog'      => 'changelog',
+		'upgrade notice' => 'upgrade_notice',
 	);
+	$key   = '';
+	$buf   = array();
+	$out   = array();
+	foreach ( preg_split( '/\R/', (string) file_get_contents( $file ) ) as $line ) {
+		if ( preg_match( '/^==\s*(.+?)\s*==$/', $line, $m ) ) {
+			$name = strtolower( $m[1] );
+			$key  = isset( $names[ $name ] ) ? $names[ $name ] : '';
+			if ( $key ) {
+				$buf[ $key ] = array();
+			}
+			continue;
+		}
+		if ( $key ) {
+			$buf[ $key ][] = $line;
+		}
+	}
+	foreach ( $buf as $k => $lines ) {
+		$html = '';
+		$list = false;
+		foreach ( $lines as $l ) {
+			$l = trim( $l );
+			if ( preg_match( '/^(?:\*|\d+\.)\s+(.*)$/', $l, $m ) ) {
+				if ( ! $list ) {
+					$html .= '<ul>';
+					$list  = true;
+				}
+				$html .= '<li>' . pzp_readme_inline( $m[1] ) . '</li>';
+				continue;
+			}
+			if ( $list ) {
+				$html .= '</ul>';
+				$list  = false;
+			}
+			if ( preg_match( '/^=\s*(.+?)\s*=$/', $l, $m ) ) {
+				$html .= '<h4>' . esc_html( $m[1] ) . '</h4>';
+			} elseif ( '' !== $l ) {
+				$html .= '<p>' . pzp_readme_inline( $l ) . '</p>';
+			}
+		}
+		if ( $list ) {
+			$html .= '</ul>';
+		}
+		$out[ $k ] = $html;
+	}
+	$info->sections = array_merge( (array) $info->sections, $out );
+	return $info;
 }
 
-if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-	pzp_init_updater();
+/**
+ * Escapes a readme line and turns [text](https://url) into links.
+ *
+ * @param string $text Readme line.
+ * @return string
+ */
+function pzp_readme_inline( $text ) {
+	return preg_replace_callback(
+		'/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/',
+		function ( $m ) {
+			return '<a href="' . esc_url( $m[2] ) . '">' . esc_html( $m[1] ) . '</a>';
+		},
+		esc_html( $text )
+	);
 }
 
 final class PZP_Plugin_Health {
 
-	/** Bis 1.1.x: Bericht als Transient (verfiel nach einer Woche). Nur noch zum Übernehmen. */
+	/** Up to 1.1.x: report stored as a transient (expired after a week). Only kept for migration. */
 	const TRANSIENT = 'pzp_report';
 	const OPTION    = 'pzp_settings';
-	/** Ab 1.2.0: Bericht dauerhaft als Option, damit er auch bei monatlicher Prüfung nicht verfällt. */
+	/** Since 1.2.0: report stored permanently as an option so it does not expire even with monthly checks. */
 	const REPORT_OPTION = 'pzp_report_data';
 	const STATE_OPTION  = 'pzp_state';
 	const CRON_HOOK     = 'pzp_weekly_scan';
-	/** Einmaliger Erstlauf kurz nach der Einrichtung. */
+	/** One-time first run shortly after setup. */
 	const INITIAL_HOOK  = 'pzp_initial_scan';
-	/** Zwischenstand der schrittweisen Prüfung mit Fortschrittsanzeige. */
+	/** Intermediate state of the step-by-step check with progress bar. */
 	const PARTIAL       = 'pzp_scan_partial';
-	/** Verhindert, dass Cron und manueller Lauf gleichzeitig prüfen. */
+	/** Prevents cron and a manual run from checking at the same time. */
 	const LOCK          = 'pzp_scan_lock';
 	const CAP       = 'activate_plugins';
 	const SLUG      = 'plugin-zustandspruefung';
@@ -111,10 +172,9 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Liest die Versionsnummer direkt aus dem Plugin-Header, statt sie ein
-	 * zweites Mal fest im Code zu hinterlegen — so gibt es nur noch eine
-	 * Stelle (den Header) plus die readme.txt, die bei einem Release
-	 * synchron gehalten werden müssen.
+	 * Reads the version number directly from the plugin header instead of
+	 * hard-coding it a second time, so only one place (the header) plus
+	 * readme.txt has to be kept in sync on a release.
 	 */
 	public static function version() {
 		static $version = null;
@@ -142,10 +202,10 @@ final class PZP_Plugin_Health {
 		add_action( self::CRON_HOOK, array( $this, 'run_cron_scan' ) );
 		add_action( self::INITIAL_HOOK, array( $this, 'run_cron_scan' ) );
 
-		// Migration und Selbstheilung des Zeitplans (siehe maybe_upgrade()).
+		// Migration and self-healing of the schedule (see maybe_upgrade()).
 		add_action( 'admin_init', array( $this, 'maybe_upgrade' ) );
 
-		// Schrittweise Prüfung mit Fortschrittsanzeige.
+		// Step-by-step check with progress bar.
 		add_action( 'wp_ajax_pzp_scan_start', array( $this, 'ajax_scan_start' ) );
 		add_action( 'wp_ajax_pzp_scan_step', array( $this, 'ajax_scan_step' ) );
 		add_action( 'wp_ajax_pzp_scan_finish', array( $this, 'ajax_scan_finish' ) );
@@ -166,15 +226,15 @@ final class PZP_Plugin_Health {
 	public function add_cron_interval( $schedules ) {
 		$schedules['pzp_daily'] = array(
 			'interval' => DAY_IN_SECONDS,
-			'display'  => __( 'Täglich (Plugin-Zustandsprüfung)', self::TD ),
+			'display'  => __( 'Daily (Plugin Health Check)', self::TD ),
 		);
 		$schedules['pzp_weekly'] = array(
 			'interval' => WEEK_IN_SECONDS,
-			'display'  => __( 'Wöchentlich (Plugin-Zustandsprüfung)', self::TD ),
+			'display'  => __( 'Weekly (Plugin Health Check)', self::TD ),
 		);
 		$schedules['pzp_monthly'] = array(
 			'interval' => MONTH_IN_SECONDS,
-			'display'  => __( 'Monatlich (Plugin-Zustandsprüfung)', self::TD ),
+			'display'  => __( 'Monthly (Plugin Health Check)', self::TD ),
 		);
 		return $schedules;
 	}
@@ -182,9 +242,9 @@ final class PZP_Plugin_Health {
 	/** Selectable frequencies: key = cron interval suffix. */
 	public function frequencies() {
 		return array(
-			'daily'   => __( 'Täglich', self::TD ),
-			'weekly'  => __( 'Wöchentlich', self::TD ),
-			'monthly' => __( 'Monatlich', self::TD ),
+			'daily'   => __( 'Daily', self::TD ),
+			'weekly'  => __( 'Weekly', self::TD ),
+			'monthly' => __( 'Monthly', self::TD ),
 		);
 	}
 
@@ -196,9 +256,9 @@ final class PZP_Plugin_Health {
 		$stored = get_option( self::OPTION, array() );
 		$stored = is_array( $stored ) ? $stored : array();
 
-		// Einstellungen aus Version < 1.2.0: Die automatische Prüfung hing damals
-		// am E-Mail-Haken und nutzte dessen Intervall. Das Verhalten bleibt
-		// erhalten, bis es auf der Einstellungsseite geändert wird.
+		// Settings from version < 1.2.0: the automatic check used to be tied to
+		// the e-mail option and used its interval. This behavior is kept until
+		// it is changed on the settings page.
 		if ( $stored && ! isset( $stored['auto_scan'] ) ) {
 			$stored['auto_scan'] = empty( $stored['email_notify'] ) ? 0 : 1;
 			if ( isset( $stored['email_frequency'] ) ) {
@@ -231,12 +291,12 @@ final class PZP_Plugin_Health {
 		return $settings;
 	}
 
-	/** Gültige Uhrzeit "HH:MM" oder der Standard 03:00. */
+	/** Valid time "HH:MM" or the default 03:00. */
 	private function sanitize_time( $time ) {
 		return preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', (string) $time ) ? (string) $time : '03:00';
 	}
 
-	/** Interner Zustand (Version, letzter Auto-Lauf, bereits gemeldete Plugins). */
+	/** Internal state (version, last automatic run, already reported plugins). */
 	private function state() {
 		return wp_parse_args(
 			(array) get_option( self::STATE_OPTION, array() ),
@@ -333,11 +393,11 @@ final class PZP_Plugin_Health {
 			'messages'     => array(),
 		);
 
-		// Plugins mit eigenem Update-Weg (Header "Update URI" auf einen anderen
-		// Host) bezieht WordPress nicht von WordPress.org; ein Treffer mit
-		// gleichem Ordnernamen wäre ohnehin ein anderes Plugin. Liegt das
-		// Plugin auf GitHub, wird es anhand von letztem Release und readme.txt
-		// nach denselben Kriterien bewertet wie ein Verzeichnis-Plugin.
+		// Plugins with their own update path ("Update URI" header pointing to a
+		// different host) are not fetched from WordPress.org; a hit with the
+		// same folder name would be a different plugin anyway. If the plugin
+		// is hosted on GitHub, it is rated by its latest release and readme.txt
+		// using the same criteria as a directory plugin.
 		$update_host = $this->update_uri_host( $data );
 		if ( '' !== $update_host ) {
 			$item['source'] = 'custom';
@@ -348,7 +408,7 @@ final class PZP_Plugin_Health {
 				$this->flag(
 					$item,
 					'info',
-					sprintf( __( 'Aktualisiert sich über %s (Update URI) und nicht über WordPress.org. Die Aktualität wird nicht gegen das Verzeichnis geprüft.', self::TD ), $update_host )
+					sprintf( __( 'Updates itself via %s (Update URI), not via WordPress.org. Whether it is up to date is not checked against the directory.', self::TD ), $update_host )
 				);
 				return $item;
 			}
@@ -356,7 +416,7 @@ final class PZP_Plugin_Health {
 			$github = $this->github_info( $repo[0], $repo[1] );
 
 			if ( is_wp_error( $github ) ) {
-				$this->flag( $item, 'info', __( 'Aktualisiert sich über GitHub (Update URI), aber GitHub war nicht abrufbar. Die Aktualität konnte nicht geprüft werden.', self::TD ) );
+				$this->flag( $item, 'info', __( 'Updates itself via GitHub (Update URI), but GitHub could not be reached. Whether it is up to date could not be checked.', self::TD ) );
 				return $item;
 			}
 
@@ -395,9 +455,9 @@ final class PZP_Plugin_Health {
 		if ( is_wp_error( $info ) ) {
 			if ( in_array( $file, $context['known'], true ) ) {
 				// WordPress still recognizes the plugin as a directory plugin, but the API no longer does.
-				$this->flag( $item, 'kritisch', __( 'Nicht mehr im Verzeichnis abrufbar. Das Plugin wurde vermutlich geschlossen — als Grund kommen ein Rückzug durch den Autor, ein Richtlinienverstoß oder eine Sicherheitslücke infrage.', self::TD ) );
+				$this->flag( $item, 'kritisch', __( 'No longer available in the directory. The plugin was likely closed — possible reasons include withdrawal by the author, a policy violation, or a security vulnerability.', self::TD ) );
 			} else {
-				$this->flag( $item, 'info', __( 'Stammt nicht aus dem WordPress.org-Verzeichnis. Bei Premium-Plugins ist das normal; die Aktualität muss dann beim Anbieter geprüft werden.', self::TD ) );
+				$this->flag( $item, 'info', __( 'Not sourced from the WordPress.org directory. This is normal for premium plugins; check with the vendor for how up to date it is.', self::TD ) );
 			}
 			return $item;
 		}
@@ -412,8 +472,8 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Bewertet Alter des letzten Updates und „Getestet bis" — für Verzeichnis-
-	 * und GitHub-Plugins nach denselben Kriterien.
+	 * Rates the age of the last update and "Tested up to", using the same
+	 * criteria for directory and GitHub plugins.
 	 */
 	private function evaluate_age( &$item, $settings ) {
 		$months = $this->months_since( $item['last_updated'] );
@@ -423,13 +483,13 @@ final class PZP_Plugin_Health {
 				$this->flag(
 					$item,
 					'kritisch',
-					sprintf( __( 'Seit %d Monaten kein Update. Für ein Plugin auf einer produktiven Seite ist das ein Ersatzkandidat.', self::TD ), $months )
+					sprintf( __( 'No update for %d months. For a plugin on a live site, this is a candidate for replacement.', self::TD ), $months )
 				);
 			} elseif ( $months >= (int) $settings['notice_months'] ) {
 				$this->flag(
 					$item,
 					'warnung',
-					sprintf( __( 'Seit %d Monaten kein Update.', self::TD ), $months )
+					sprintf( __( 'No update for %d months.', self::TD ), $months )
 				);
 			}
 		}
@@ -439,7 +499,7 @@ final class PZP_Plugin_Health {
 				$item,
 				'warnung',
 				sprintf(
-					__( 'Nur bis WordPress %1$s getestet, installiert ist %2$s.', self::TD ),
+					__( 'Only tested up to WordPress %1$s, %2$s is installed.', self::TD ),
 					$item['tested'],
 					$this->wp_major()
 				)
@@ -447,7 +507,7 @@ final class PZP_Plugin_Health {
 		}
 	}
 
-	/** Owner und Repository aus der Update URI (github.com/<owner>/<repo>) oder null. */
+	/** Owner and repository from the Update URI (github.com/<owner>/<repo>) or null. */
 	private function github_repo( $data ) {
 		$path  = trim( (string) wp_parse_url( (string) $data['UpdateURI'], PHP_URL_PATH ), '/' );
 		$parts = explode( '/', $path );
@@ -467,11 +527,11 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Holt Datum des letzten Releases und „Tested up to" aus der readme.txt.
+	 * Fetches the date of the latest release and "Tested up to" from readme.txt.
 	 *
-	 * Der Release-Feed und raw.githubusercontent.com zählen nicht gegen das
-	 * strenge Abfragelimit der GitHub-API (60/Stunde je IP); nur ohne Release
-	 * wird die API als Rückfall genutzt (mit Token, falls definiert).
+	 * The release feed and raw.githubusercontent.com do not count against the
+	 * strict GitHub API rate limit (60/hour per IP); the API is only used as
+	 * a fallback when there is no release (with token, if defined).
 	 *
 	 * @return array|WP_Error array( 'last_updated' => string, 'tested' => string )
 	 */
@@ -503,7 +563,7 @@ final class PZP_Plugin_Health {
 		}
 
 		if ( '' === $last_updated ) {
-			// Noch kein Release: Zeitpunkt des letzten Pushs über die API.
+			// No release yet: time of the last push via the API.
 			if ( defined( 'WPHC_GITHUB_TOKEN' ) && WPHC_GITHUB_TOKEN ) {
 				$args['headers'] = array( 'Authorization' => 'Bearer ' . WPHC_GITHUB_TOKEN );
 			}
@@ -558,18 +618,18 @@ final class PZP_Plugin_Health {
 			return $report;
 		}
 
-		// Bericht aus Version < 1.2.0, falls noch nicht übernommen.
+		// Report from version < 1.2.0, if not yet migrated.
 		$legacy = get_transient( self::TRANSIENT );
 		return is_array( $legacy ) ? $legacy : null;
 	}
 
 	/* ---------------------------------------------------------------------
-	 * Schrittweise Prüfung (AJAX) mit Fortschrittsanzeige
+	 * Step-by-step check (AJAX) with progress bar
 	 * ------------------------------------------------------------------ */
 
 	private function ajax_guard() {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_send_json_error( array( 'message' => __( 'Keine Berechtigung.', self::TD ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'No permission.', self::TD ) ), 403 );
 		}
 		check_ajax_referer( 'pzp_scan', 'nonce' );
 	}
@@ -600,7 +660,7 @@ final class PZP_Plugin_Health {
 		$installed = $this->installed_plugins();
 
 		if ( '' === $file || ! isset( $installed[ $file ] ) ) {
-			wp_send_json_error( array( 'message' => __( 'Unbekanntes Plugin.', self::TD ) ) );
+			wp_send_json_error( array( 'message' => __( 'Unknown plugin.', self::TD ) ) );
 		}
 
 		$partial          = (array) get_transient( self::PARTIAL );
@@ -616,7 +676,7 @@ final class PZP_Plugin_Health {
 		$partial = (array) get_transient( self::PARTIAL );
 		delete_transient( self::PARTIAL );
 
-		// Nur Plugins übernehmen, die es noch gibt.
+		// Only keep plugins that still exist.
 		$items = array_intersect_key( $partial, $this->installed_plugins() );
 		$this->save_report( $items, 'manual' );
 
@@ -710,8 +770,8 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Host der "Update URI" eines Plugins, wenn sie auf einen anderen Host
-	 * als WordPress.org zeigt, sonst ein leerer String.
+	 * Host of a plugin's "Update URI" if it points to a host other than
+	 * WordPress.org, otherwise an empty string.
 	 */
 	private function update_uri_host( $data ) {
 		$uri = isset( $data['UpdateURI'] ) ? trim( (string) $data['UpdateURI'] ) : '';
@@ -727,10 +787,10 @@ final class PZP_Plugin_Health {
 		return $host;
 	}
 
-	/** Beschriftung des Zustands; Plugins mit eigenem Update-Weg bekommen ein eigenes Etikett. */
+	/** Label of the status; plugins with their own update path get a dedicated label. */
 	private function level_label( $item, $labels ) {
 		if ( 'info' === $item['level'] && ! empty( $item['source'] ) && 'custom' === $item['source'] ) {
-			return __( 'Eigener Update-Weg', self::TD );
+			return __( 'Own update source', self::TD );
 		}
 		return $labels[ $item['level'] ];
 	}
@@ -755,12 +815,12 @@ final class PZP_Plugin_Health {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Wird vom Cron aufgerufen (regelmäßig und einmalig als Erstlauf):
-	 * prüft alle Plugins und benachrichtigt bei Bedarf.
+	 * Called by cron (regularly and once as the first run):
+	 * checks all plugins and sends a notification if needed.
 	 */
 	public function run_cron_scan() {
-		// Zuerst den nächsten Termin einplanen: Der Zeitplan bleibt so auch
-		// dann erhalten, wenn dieser Lauf scheitert oder gesperrt ist.
+		// Schedule the next run first: this keeps the schedule intact even if
+		// this run fails or is locked.
 		if ( $this->settings()['auto_scan'] ) {
 			$this->schedule_next();
 		}
@@ -768,7 +828,7 @@ final class PZP_Plugin_Health {
 		$result = $this->scan( 'auto' );
 
 		if ( null === $result ) {
-			return; // Es läuft bereits eine Prüfung.
+			return; // A check is already running.
 		}
 
 		$this->update_state( array( 'last_auto' => time() ) );
@@ -789,7 +849,7 @@ final class PZP_Plugin_Health {
 			}
 		);
 
-		// Veraltetes WordPress/PHP (Handlungsbedarf) wird wie ein kritisches Plugin gemeldet.
+		// Outdated WordPress/PHP (action required) is reported like a critical plugin.
 		$env_critical = array();
 		foreach ( $this->environment_rows() as $row ) {
 			if ( 'kritisch' === $row['level'] ) {
@@ -801,7 +861,7 @@ final class PZP_Plugin_Health {
 		$state    = $this->state();
 
 		if ( ! $all_keys ) {
-			// Nichts mehr offen: Merkliste leeren, damit ein erneuter Befund wieder gemeldet wird.
+			// Nothing left open: clear the notified list so a new finding is reported again.
 			if ( $state['notified'] ) {
 				$this->update_state( array( 'notified' => array() ) );
 			}
@@ -822,14 +882,14 @@ final class PZP_Plugin_Health {
 			$lines[] = sprintf( '- %s %s (%s)', $row['name'], $row['version'], implode( ' ', $row['messages'] ) );
 		}
 
-		// Umgebung der Website (Produktnamen, daher nicht übersetzt).
+		// Site environment (product names, therefore not translated).
 		$environment = sprintf( 'WordPress %1$s / PHP %2$s', get_bloginfo( 'version' ), PHP_VERSION );
 
 		$site = wp_specialchars_decode( get_bloginfo( 'name' ) );
 		if ( $critical ) {
-			$subject = sprintf( __( '[%1$s] %2$d Plugins brauchen Aufmerksamkeit', self::TD ), $site, count( $critical ) );
+			$subject = sprintf( __( '[%1$s] %2$d plugins need attention', self::TD ), $site, count( $critical ) );
 		} else {
-			$subject = sprintf( __( '[%s] WordPress/PHP braucht Aufmerksamkeit', self::TD ), $site );
+			$subject = sprintf( __( '[%s] WordPress/PHP needs attention', self::TD ), $site );
 		}
 
 		$sent = wp_mail(
@@ -844,10 +904,10 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Übernimmt Altdaten nach einem Update und stellt sicher, dass der
-	 * Zeitplan zu den Einstellungen passt. Läuft im Admin-Bereich; ist ein
-	 * Plugin-Update per Update-Checker eingespielt worden (ohne erneute
-	 * Aktivierung), greift das hier beim nächsten Aufruf des Dashboards.
+	 * Migrates legacy data after an update and makes sure the schedule
+	 * matches the settings. Runs in the admin area; if a plugin update was
+	 * installed by the update checker (without reactivation), this takes
+	 * effect on the next dashboard load.
 	 */
 	public function maybe_upgrade() {
 		$state = $this->state();
@@ -865,12 +925,12 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Bringt den Cron in Einklang mit den Einstellungen:
-	 *  - automatische Prüfung aus      -> alles abräumen
-	 *  - Termin fehlt oder veraltet    -> neu planen (auch Einstellung geändert,
-	 *    oder wiederkehrender Cron aus Version < 1.3.0)
-	 *  - noch nie geprüft              -> einmaligen Erstlauf einplanen
-	 * Ist idempotent und billig, daher gefahrlos bei jedem Admin-Aufruf.
+	 * Brings the cron in line with the settings:
+	 *  - automatic check off           -> clean everything up
+	 *  - event missing or outdated     -> reschedule (also if the setting changed,
+	 *    or a recurring cron from version < 1.3.0)
+	 *  - never checked                 -> schedule a one-time first run
+	 * Idempotent and cheap, so safe on every admin request.
 	 */
 	private function ensure_schedule() {
 		$settings = $this->settings();
@@ -883,7 +943,7 @@ final class PZP_Plugin_Health {
 
 		$state = $this->state();
 
-		// wp_get_schedule() liefert nur bei wiederkehrenden Ereignissen etwas.
+		// wp_get_schedule() only returns something for recurring events.
 		if (
 			! wp_next_scheduled( self::CRON_HOOK )
 			|| wp_get_schedule( self::CRON_HOOK )
@@ -902,9 +962,9 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Plant genau einen Termin, den nächsten laut Einstellung. Nach jedem
-	 * Lauf wird der übernächste geplant (statt eines festen Intervalls),
-	 * damit Uhrzeit, Wochentag und Monatstag exakt eingehalten werden.
+	 * Schedules exactly one event, the next one according to the settings.
+	 * After each run the one after that is scheduled (instead of a fixed
+	 * interval) so that time of day, weekday and day of month are met exactly.
 	 */
 	private function schedule_next( $settings = null ) {
 		$settings = $settings ? $settings : $this->settings();
@@ -915,8 +975,8 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Nächster Termin nach $from (Unix-Zeitstempel), gerechnet in der
-	 * Zeitzone der Website.
+	 * Next event after $from (Unix timestamp), calculated in the site's
+	 * time zone.
 	 */
 	private function next_run( $settings, $from ) {
 		$tz   = wp_timezone();
@@ -956,7 +1016,7 @@ final class PZP_Plugin_Health {
 	 * ------------------------------------------------------------------ */
 
 	public function add_column( $columns ) {
-		$columns['pzp_health'] = esc_html__( 'Zustand', self::TD );
+		$columns['pzp_health'] = esc_html__( 'Status', self::TD );
 		return $columns;
 	}
 
@@ -969,7 +1029,7 @@ final class PZP_Plugin_Health {
 		$link = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( admin_url( 'tools.php?page=' . self::SLUG . '#pzp-einstellungen' ) ),
-			esc_html__( 'Einstellungen', self::TD )
+			esc_html__( 'Settings', self::TD )
 		);
 		array_unshift( $links, $link );
 		return $links;
@@ -984,7 +1044,7 @@ final class PZP_Plugin_Health {
 		if ( ! $report || ! isset( $report['items'][ $file ] ) ) {
 			printf(
 				'<span aria-hidden="true">&ndash;</span><span class="screen-reader-text">%s</span>',
-				esc_html__( 'Noch nicht geprüft', self::TD )
+				esc_html__( 'Not checked yet', self::TD )
 			);
 			return;
 		}
@@ -997,10 +1057,10 @@ final class PZP_Plugin_Health {
 			'kritisch' => '#d63638',
 		);
 		$label = array(
-			'ok'       => __( 'Gepflegt', self::TD ),
-			'info'     => __( 'Externe Quelle', self::TD ),
-			'warnung'  => __( 'Prüfen', self::TD ),
-			'kritisch' => __( 'Handlungsbedarf', self::TD ),
+			'ok'       => __( 'Maintained', self::TD ),
+			'info'     => __( 'External source', self::TD ),
+			'warnung'  => __( 'Review', self::TD ),
+			'kritisch' => __( 'Action needed', self::TD ),
 		);
 
 		printf(
@@ -1077,8 +1137,8 @@ final class PZP_Plugin_Health {
 
 	public function register_page() {
 		add_management_page(
-			__( 'Plugin-Zustandsprüfung', self::TD ),
-			__( 'Plugin-Zustand', self::TD ),
+			__( 'Plugin Health Check', self::TD ),
+			__( 'Plugin Health', self::TD ),
 			self::CAP,
 			self::SLUG,
 			array( $this, 'render_page' )
@@ -1094,9 +1154,9 @@ final class PZP_Plugin_Health {
 
 		if ( 'scan' === $_POST['pzp_action'] ) {
 			$this->scan( 'manual' );
-			// Zeitstempel statt fixem '1', damit die Redirect-URL bei jedem
-			// Scan eindeutig ist -- sonst hält der Browser die zuletzt für
-			// diese (sonst identische) URL gemerkte Scrollposition fest.
+			// Timestamp instead of a fixed '1' so the redirect URL is unique on every
+			// scan -- otherwise the browser keeps the scroll position remembered for
+			// this (otherwise identical) URL.
 			$redirect = add_query_arg( 'pzp_scanned', (string) time(), admin_url( 'tools.php?page=' . self::SLUG ) );
 		} else {
 			$frequency = sanitize_key( wp_unslash( $_POST['scan_frequency'] ?? 'weekly' ) );
@@ -1144,15 +1204,14 @@ final class PZP_Plugin_Health {
 		$settings = $this->settings();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Plugin-Zustandsprüfung', self::TD ); ?></h1>
+			<h1><?php esc_html_e( 'Plugin Health Check', self::TD ); ?></h1>
 
 			<?php if ( isset( $_GET['pzp_scanned'] ) ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Prüfung abgeschlossen.', self::TD ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Check completed.', self::TD ); ?></p></div>
 				<script>
-					// Manche Browser stellen nach einem Redirect trotzdem eine
-					// gemerkte Scrollposition wieder her (unabhängig von der
-					// eindeutigen URL). Deshalb an mehreren Stellen erzwingen,
-					// auch nach dem vollständigen Laden bzw. mit kurzer Verzögerung.
+					// Some browsers restore a remembered scroll position even after a
+					// redirect (regardless of the unique URL). So force it in several
+					// places, also after the full load and with a short delay.
 					if ( 'scrollRestoration' in history ) {
 						history.scrollRestoration = 'manual';
 					}
@@ -1162,14 +1221,14 @@ final class PZP_Plugin_Health {
 					setTimeout( pzpScrollTop, 150 );
 				</script>
 			<?php elseif ( isset( $_GET['pzp_saved'] ) ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Einstellungen gespeichert.', self::TD ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', self::TD ); ?></p></div>
 				<?php if ( ! empty( $_GET['pzp_email_invalid'] ) ) : ?>
 					<div class="notice notice-warning is-dismissible">
 						<p>
 							<?php
 							printf(
 								/* translators: %s: comma-separated list of rejected addresses */
-								esc_html__( 'Folgende E-Mail-Adresse(n) waren ungültig und wurden nicht übernommen: %s', self::TD ),
+								esc_html__( 'The following email address(es) were invalid and were not saved: %s', self::TD ),
 								esc_html( wp_unslash( $_GET['pzp_email_invalid'] ) )
 							);
 							?>
@@ -1181,13 +1240,13 @@ final class PZP_Plugin_Health {
 			<form method="post" id="pzp-scan-form" style="margin:1em 0">
 				<?php wp_nonce_field( 'pzp_action' ); ?>
 				<input type="hidden" name="pzp_action" value="scan">
-				<?php submit_button( __( 'Jetzt prüfen', self::TD ), 'primary', 'submit', false ); ?>
+				<?php submit_button( __( 'Check now', self::TD ), 'primary', 'submit', false ); ?>
 				<?php if ( $report ) : ?>
 					<span class="description" style="margin-left:1em">
-						<?php esc_html_e( 'Letzte Prüfung:', self::TD ); ?>
+						<?php esc_html_e( 'Last checked:', self::TD ); ?>
 						<?php echo esc_html( wp_date( 'j. F Y, H:i', (int) $report['generated'] ) ); ?>
 						<?php if ( ! empty( $report['source'] ) ) : ?>
-							(<?php echo 'auto' === $report['source'] ? esc_html__( 'automatisch', self::TD ) : esc_html__( 'manuell', self::TD ); ?>)
+							(<?php echo 'auto' === $report['source'] ? esc_html__( 'automatic', self::TD ) : esc_html__( 'manual', self::TD ); ?>)
 						<?php endif; ?>
 					</span>
 				<?php endif; ?>
@@ -1202,9 +1261,9 @@ final class PZP_Plugin_Health {
 				<p>
 					<?php
 					if ( $settings['auto_scan'] ) {
-						esc_html_e( 'Noch keine Daten. Der erste Durchlauf startet automatisch im Hintergrund, sobald WordPress das nächste Mal Cron-Aufgaben ausführt (in der Regel binnen weniger Minuten). Alternativ kannst du ihn mit „Jetzt prüfen" sofort starten.', self::TD );
+						esc_html_e( 'No data yet. The first run starts automatically in the background as soon as WordPress next runs its scheduled tasks (usually within a few minutes). Alternatively, start it right away with “Check now”.', self::TD );
 					} else {
-						esc_html_e( 'Noch keine Daten. Der erste Durchlauf ruft für jedes installierte Plugin einmal die WordPress.org-API auf und kann je nach Anzahl eine halbe bis zwei Minuten dauern.', self::TD );
+						esc_html_e( 'No data yet. The first run calls the WordPress.org API once for every installed plugin and can take anywhere from thirty seconds to two minutes depending on how many you have.', self::TD );
 					}
 					?>
 				</p>
@@ -1212,34 +1271,34 @@ final class PZP_Plugin_Health {
 				<?php $this->render_table( $report ); ?>
 			<?php endif; ?>
 
-			<h2 id="pzp-einstellungen"><?php esc_html_e( 'Einstellungen', self::TD ); ?></h2>
+			<h2 id="pzp-einstellungen"><?php esc_html_e( 'Settings', self::TD ); ?></h2>
 			<form method="post">
 				<?php wp_nonce_field( 'pzp_action' ); ?>
 				<input type="hidden" name="pzp_action" value="settings">
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="notice_months"><?php esc_html_e( 'Warnung ab', self::TD ); ?></label></th>
+						<th scope="row"><label for="notice_months"><?php esc_html_e( 'Warn after', self::TD ); ?></label></th>
 						<td>
 							<input name="notice_months" id="notice_months" type="number" min="1" max="120"
-								value="<?php echo esc_attr( $settings['notice_months'] ); ?>" class="small-text"> <?php esc_html_e( 'Monate ohne Update', self::TD ); ?>
+								value="<?php echo esc_attr( $settings['notice_months'] ); ?>" class="small-text"> <?php esc_html_e( 'months without an update', self::TD ); ?>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="stale_months"><?php esc_html_e( 'Handlungsbedarf ab', self::TD ); ?></label></th>
+						<th scope="row"><label for="stale_months"><?php esc_html_e( 'Action needed after', self::TD ); ?></label></th>
 						<td>
 							<input name="stale_months" id="stale_months" type="number" min="1" max="120"
-								value="<?php echo esc_attr( $settings['stale_months'] ); ?>" class="small-text"> <?php esc_html_e( 'Monate ohne Update', self::TD ); ?>
+								value="<?php echo esc_attr( $settings['stale_months'] ); ?>" class="small-text"> <?php esc_html_e( 'months without an update', self::TD ); ?>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Automatische Prüfung', self::TD ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Automatic check', self::TD ); ?></th>
 						<td>
 							<label>
 								<input type="checkbox" name="auto_scan" value="1" <?php checked( $settings['auto_scan'], 1 ); ?>>
-								<?php esc_html_e( 'Installierte Plugins automatisch im Hintergrund prüfen', self::TD ); ?>
+								<?php esc_html_e( 'Check installed plugins automatically in the background', self::TD ); ?>
 							</label>
 							<p>
-								<label for="scan_frequency"><?php esc_html_e( 'Abstand:', self::TD ); ?></label>
+								<label for="scan_frequency"><?php esc_html_e( 'Interval:', self::TD ); ?></label>
 								<select name="scan_frequency" id="scan_frequency">
 									<?php foreach ( $this->frequencies() as $key => $label ) : ?>
 										<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $settings['scan_frequency'], $key ); ?>>
@@ -1248,7 +1307,7 @@ final class PZP_Plugin_Health {
 									<?php endforeach; ?>
 								</select>
 								<span id="pzp-row-weekday">
-									<label for="scan_weekday"><?php esc_html_e( 'Wochentag:', self::TD ); ?></label>
+									<label for="scan_weekday"><?php esc_html_e( 'Weekday:', self::TD ); ?></label>
 									<select name="scan_weekday" id="scan_weekday">
 										<?php for ( $n = 1; $n <= 7; $n++ ) : ?>
 											<option value="<?php echo (int) $n; ?>" <?php selected( (int) $settings['scan_weekday'], $n ); ?>>
@@ -1258,57 +1317,57 @@ final class PZP_Plugin_Health {
 									</select>
 								</span>
 								<span id="pzp-row-monthday">
-									<label for="scan_monthday"><?php esc_html_e( 'Tag im Monat:', self::TD ); ?></label>
+									<label for="scan_monthday"><?php esc_html_e( 'Day of month:', self::TD ); ?></label>
 									<input type="number" name="scan_monthday" id="scan_monthday" min="1" max="28" class="small-text"
 										value="<?php echo esc_attr( $settings['scan_monthday'] ); ?>">
 								</span>
-								<label for="scan_time"><?php esc_html_e( 'Uhrzeit:', self::TD ); ?></label>
+								<label for="scan_time"><?php esc_html_e( 'Time:', self::TD ); ?></label>
 								<input type="time" name="scan_time" id="scan_time" value="<?php echo esc_attr( $settings['scan_time'] ); ?>">
 							</p>
 							<p class="description">
-								<?php esc_html_e( 'Der erste Durchlauf startet nach der Einrichtung von selbst, danach läuft die Prüfung zum gewählten Zeitpunkt über WP-Cron.', self::TD ); ?>
-								<?php echo esc_html( sprintf( __( 'Zeitzone der Website: %s.', self::TD ), wp_timezone_string() ) ); ?>
-								<?php esc_html_e( 'Die Uhrzeit ist der früheste Startzeitpunkt: WP-Cron startet die Prüfung beim ersten Seitenaufruf danach.', self::TD ); ?>
+								<?php esc_html_e( 'The first run starts by itself after setup; after that the check runs at the chosen time via WP-Cron.', self::TD ); ?>
+								<?php echo esc_html( sprintf( __( 'Site time zone: %s.', self::TD ), wp_timezone_string() ) ); ?>
+								<?php esc_html_e( 'The time is the earliest start: WP-Cron starts the check on the first page visit after it.', self::TD ); ?>
 							</p>
 							<?php $this->render_schedule_status( $settings ); ?>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'E-Mail-Benachrichtigung', self::TD ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Email notifications', self::TD ); ?></th>
 						<td>
 							<label>
 								<input type="checkbox" name="email_notify" value="1" <?php checked( $settings['email_notify'], 1 ); ?>>
-								<?php esc_html_e( 'Bei Handlungsbedarf per E-Mail benachrichtigen', self::TD ); ?>
+								<?php esc_html_e( 'Send an email when action is required', self::TD ); ?>
 							</label>
 							<p>
 								<input type="text" name="email_to" class="regular-text" placeholder="<?php esc_attr_e( 'name@example.com, name2@example.com', self::TD ); ?>"
 									value="<?php echo esc_attr( $settings['email_to'] ); ?>"
-									aria-label="<?php esc_attr_e( 'Empfänger', self::TD ); ?>">
+									aria-label="<?php esc_attr_e( 'Recipients', self::TD ); ?>">
 							</p>
 							<p>
 								<label>
 									<input type="checkbox" name="email_only_new" value="1" <?php checked( $settings['email_only_new'], 1 ); ?>>
-									<?php esc_html_e( 'Nur mailen, wenn neue Befunde hinzugekommen sind', self::TD ); ?>
+									<?php esc_html_e( 'Only send an email when new findings have appeared', self::TD ); ?>
 								</label>
 							</p>
 							<p class="description">
-								<?php esc_html_e( 'Mehrere Adressen durch Komma trennen.', self::TD ); ?>
-								<?php esc_html_e( 'Die Mail geht nur raus, wenn tatsächlich etwas als „Handlungsbedarf" eingestuft wurde.', self::TD ); ?>
-								<?php esc_html_e( 'Sie wird nach einer automatischen Prüfung verschickt.', self::TD ); ?>
+								<?php esc_html_e( 'Separate multiple addresses with a comma.', self::TD ); ?>
+								<?php esc_html_e( 'The email only goes out when something is actually flagged as "action needed."', self::TD ); ?>
+								<?php esc_html_e( 'It is sent after an automatic check.', self::TD ); ?>
 							</p>
 						</td>
 					</tr>
 				</table>
-				<?php submit_button( __( 'Einstellungen speichern', self::TD ) ); ?>
+				<?php submit_button( __( 'Save settings', self::TD ) ); ?>
 			</form>
 
-			<h3><?php esc_html_e( 'Zur Einordnung der Befunde', self::TD ); ?></h3>
+			<h3><?php esc_html_e( 'How to read these findings', self::TD ); ?></h3>
 			<p class="description" style="max-width:46em">
 				<?php
 				echo wp_kses_post(
 					sprintf(
 						/* translators: %1$s and %2$s are the <code> tags wrapping "Tested up to" and "readme.txt". */
-						__( 'Der Wert „Getestet bis" stammt aus dem Header %1$s der %2$s. Er wird vom Plugin-Autor selbst gepflegt und von niemandem überprüft — die Zahl lässt sich hochsetzen, ohne eine Zeile Code zu ändern. Ein Befund dazu ist also ein Hinweis, kein Beweis. Im Zweifel sagt das Datum des letzten Updates mehr über den Pflegezustand aus.', self::TD ),
+						__( 'The "Tested up to" value comes from the %1$s header in %2$s. It\'s maintained by the plugin author and never verified by anyone else — the number can be bumped without changing a single line of code. So a finding based on it is a hint, not proof. When in doubt, the date of the last update says more about how well maintained a plugin actually is.', self::TD ),
 						'<code>Tested up to</code>',
 						'<code>readme.txt</code>'
 					)
@@ -1321,8 +1380,8 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Zeigt, wann zuletzt automatisch und wann als Nächstes geprüft wird,
-	 * und warnt, wenn der Cron offenbar nicht läuft.
+	 * Shows when the last automatic check ran and when the next one is due,
+	 * and warns if cron apparently is not running.
 	 */
 	private function render_schedule_status( $settings ) {
 		if ( empty( $settings['auto_scan'] ) ) {
@@ -1334,10 +1393,10 @@ final class PZP_Plugin_Health {
 		$bits  = array();
 
 		if ( $state['last_auto'] ) {
-			$bits[] = sprintf( __( 'Letzter automatischer Lauf: %s.', self::TD ), wp_date( 'j. F Y, H:i', (int) $state['last_auto'] ) );
+			$bits[] = sprintf( __( 'Last automatic run: %s.', self::TD ), wp_date( 'j. F Y, H:i', (int) $state['last_auto'] ) );
 		}
 		if ( $next ) {
-			$bits[] = sprintf( __( 'Nächster Lauf: %s.', self::TD ), wp_date( 'j. F Y, H:i', $next ) );
+			$bits[] = sprintf( __( 'Next run: %s.', self::TD ), wp_date( 'j. F Y, H:i', $next ) );
 		}
 
 		if ( $bits ) {
@@ -1348,20 +1407,20 @@ final class PZP_Plugin_Health {
 		$overdue  = $next && $next < time() - DAY_IN_SECONDS;
 
 		if ( $cron_off || $overdue ) {
-			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Achtung: WP-Cron scheint auf dieser Website nicht zuverlässig zu laufen (deaktiviert oder Lauf überfällig). Ohne System-Cron, der wp-cron.php regelmäßig aufruft, findet die automatische Prüfung nur statt, wenn die Seite besucht wird.', self::TD ) . '</p></div>';
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Warning: WP-Cron does not seem to run reliably on this site (disabled or run overdue). Without a system cron job that calls wp-cron.php regularly, the automatic check only happens when the site is visited.', self::TD ) . '</p></div>';
 		}
 	}
 
 	/**
-	 * Fortschrittsanzeige für „Jetzt prüfen": prüft die Plugins einzeln per
-	 * AJAX. Ohne JavaScript greift das normale Formular als Fallback.
+	 * Progress bar for "Check now": checks the plugins one by one via
+	 * AJAX. Without JavaScript the normal form is used as a fallback.
 	 */
 	private function render_scan_script() {
 		$strings = array(
-			'preparing' => __( 'Prüfung wird vorbereitet …', self::TD ),
-			'progress'  => __( 'Prüfe %1$d von %2$d: %3$s', self::TD ),
-			'finishing' => __( 'Bericht wird gespeichert …', self::TD ),
-			'error'     => __( 'Die Prüfung wurde abgebrochen:', self::TD ),
+			'preparing' => __( 'Preparing check …', self::TD ),
+			'progress'  => __( 'Checking %1$d of %2$d: %3$s', self::TD ),
+			'finishing' => __( 'Saving report …', self::TD ),
+			'error'     => __( 'The check was aborted:', self::TD ),
 		);
 		$config  = array(
 			'ajax'    => admin_url( 'admin-ajax.php' ),
@@ -1397,7 +1456,7 @@ final class PZP_Plugin_Health {
 				e.preventDefault();
 				btn.disabled = true;
 				box.hidden   = false;
-				bar.removeAttribute( 'value' ); // unbestimmt, bis die Anzahl bekannt ist
+				bar.removeAttribute( 'value' ); // indeterminate until the count is known
 				text.textContent = cfg.strings.preparing;
 
 				call( 'pzp_scan_start' ).then( function ( data ) {
@@ -1445,13 +1504,12 @@ final class PZP_Plugin_Health {
 	}
 
 	/**
-	 * Bewertet WordPress- und PHP-Version der Website. Die Empfehlungen
-	 * stammen aus denselben Quellen wie „Werkzeuge → Website-Zustand":
-	 * dem von WordPress zwischengespeicherten Core-Update-Transient und
-	 * wp_check_php_version() (api.wordpress.org). Es entstehen keine
-	 * zusätzlichen Verbindungen zu anderen Hosts.
+	 * Rates the site's WordPress and PHP version. The recommendations come
+	 * from the same sources as "Tools → Site Health": the core update
+	 * transient cached by WordPress and wp_check_php_version()
+	 * (api.wordpress.org). No additional connections to other hosts are made.
 	 *
-	 * @return array[] Zeilen mit name, version, recommended, level, messages.
+	 * @return array[] Rows with name, version, recommended, level, messages.
 	 */
 	private function environment_rows() {
 		$rows = array();
@@ -1475,16 +1533,16 @@ final class PZP_Plugin_Health {
 		}
 
 		if ( '' === $wp['recommended'] ) {
-			$wp['messages'][] = __( 'Keine Update-Information vorhanden; unter Dashboard → Aktualisierungen nach Updates suchen.', self::TD );
+			$wp['messages'][] = __( 'No update information available; check for updates under Dashboard → Updates.', self::TD );
 		} elseif ( version_compare( $wp_version, $wp['recommended'], '>=' ) ) {
 			$wp['level']      = 'ok';
-			$wp['messages'][] = __( 'WordPress ist auf dem neuesten Stand.', self::TD );
+			$wp['messages'][] = __( 'WordPress is up to date.', self::TD );
 		} elseif ( $this->branch( $wp_version ) === $this->branch( $wp['recommended'] ) ) {
 			$wp['level']      = 'kritisch';
-			$wp['messages'][] = sprintf( __( 'Wartungs- bzw. Sicherheitsupdate auf %s verfügbar.', self::TD ), $wp['recommended'] );
+			$wp['messages'][] = sprintf( __( 'Maintenance or security update to %s available.', self::TD ), $wp['recommended'] );
 		} else {
 			$wp['level']      = 'warnung';
-			$wp['messages'][] = sprintf( __( 'Neuere Hauptversion %s verfügbar.', self::TD ), $wp['recommended'] );
+			$wp['messages'][] = sprintf( __( 'Newer major version %s available.', self::TD ), $wp['recommended'] );
 		}
 		$rows[] = $wp;
 
@@ -1503,28 +1561,28 @@ final class PZP_Plugin_Health {
 		$check = function_exists( 'wp_check_php_version' ) ? wp_check_php_version() : false;
 
 		if ( ! is_array( $check ) ) {
-			$php_row['messages'][] = __( 'Die PHP-Empfehlung konnte bei WordPress.org nicht abgefragt werden.', self::TD );
+			$php_row['messages'][] = __( 'The PHP recommendation could not be retrieved from WordPress.org.', self::TD );
 		} else {
 			$php_row['recommended'] = isset( $check['recommended_version'] ) ? (string) $check['recommended_version'] : '';
 
 			if ( isset( $check['is_acceptable'] ) && ! $check['is_acceptable'] ) {
 				$php_row['level']      = 'kritisch';
 				$php_row['messages'][] = sprintf(
-					__( 'Diese PHP-Version ist für diese WordPress-Version zu alt (Minimum: %s).', self::TD ),
+					__( 'This PHP version is too old for this WordPress version (minimum: %s).', self::TD ),
 					isset( $check['minimum_version'] ) ? $check['minimum_version'] : '?'
 				);
 			} elseif ( isset( $check['is_secure'] ) && ! $check['is_secure'] ) {
 				$php_row['level']      = 'kritisch';
-				$php_row['messages'][] = __( 'Diese PHP-Version erhält keine Sicherheitsupdates mehr.', self::TD );
+				$php_row['messages'][] = __( 'This PHP version no longer receives security updates.', self::TD );
 			} elseif ( isset( $check['is_supported'] ) && ! $check['is_supported'] ) {
 				$php_row['level']      = 'warnung';
-				$php_row['messages'][] = __( 'Diese PHP-Version erhält nur noch Sicherheitsupdates.', self::TD );
+				$php_row['messages'][] = __( 'This PHP version only receives security updates.', self::TD );
 			} else {
 				$php_row['level'] = 'ok';
 				if ( '' !== $php_row['recommended'] && version_compare( $this->branch( PHP_VERSION ), $php_row['recommended'], '<' ) ) {
-					$php_row['messages'][] = sprintf( __( 'Wird unterstützt; empfohlen ist PHP %s.', self::TD ), $php_row['recommended'] );
+					$php_row['messages'][] = sprintf( __( 'Supported; PHP %s is recommended.', self::TD ), $php_row['recommended'] );
 				} else {
-					$php_row['messages'][] = __( 'Wird unterstützt.', self::TD );
+					$php_row['messages'][] = __( 'Supported.', self::TD );
 				}
 			}
 		}
@@ -1541,20 +1599,20 @@ final class PZP_Plugin_Health {
 
 	private function render_environment_table( $colors ) {
 		$labels = array(
-			'ok'       => __( 'Aktuell', self::TD ),
-			'info'     => __( 'Unbekannt', self::TD ),
-			'warnung'  => __( 'Prüfen', self::TD ),
-			'kritisch' => __( 'Handlungsbedarf', self::TD ),
+			'ok'       => __( 'Up to date', self::TD ),
+			'info'     => __( 'Unknown', self::TD ),
+			'warnung'  => __( 'Review', self::TD ),
+			'kritisch' => __( 'Action needed', self::TD ),
 		);
 		?>
 		<table class="wp-list-table widefat fixed striped">
 			<thead>
 				<tr>
-					<th style="width:22%"><?php esc_html_e( 'Komponente', self::TD ); ?></th>
+					<th style="width:22%"><?php esc_html_e( 'Component', self::TD ); ?></th>
 					<th style="width:10%"><?php esc_html_e( 'Version', self::TD ); ?></th>
-					<th style="width:12%"><?php esc_html_e( 'Empfohlen', self::TD ); ?></th>
-					<th style="width:12%"><?php esc_html_e( 'Zustand', self::TD ); ?></th>
-					<th><?php esc_html_e( 'Befund', self::TD ); ?></th>
+					<th style="width:12%"><?php esc_html_e( 'Recommended', self::TD ); ?></th>
+					<th style="width:12%"><?php esc_html_e( 'Status', self::TD ); ?></th>
+					<th><?php esc_html_e( 'Finding', self::TD ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -1574,7 +1632,7 @@ final class PZP_Plugin_Health {
 			</tbody>
 		</table>
 		<p class="description">
-			<?php esc_html_e( 'Die Versionsempfehlungen stammen von WordPress.org (dieselbe Quelle wie Werkzeuge → Website-Zustand).', self::TD ); ?>
+			<?php esc_html_e( 'The version recommendations come from WordPress.org (the same source as Tools → Site Health).', self::TD ); ?>
 		</p>
 		<?php
 	}
@@ -1587,13 +1645,13 @@ final class PZP_Plugin_Health {
 			'kritisch' => '#d63638',
 		);
 		$labels = array(
-			'ok'       => __( 'Gepflegt', self::TD ),
-			'info'     => __( 'Externe Quelle', self::TD ),
-			'warnung'  => __( 'Prüfen', self::TD ),
-			'kritisch' => __( 'Handlungsbedarf', self::TD ),
+			'ok'       => __( 'Maintained', self::TD ),
+			'info'     => __( 'External source', self::TD ),
+			'warnung'  => __( 'Review', self::TD ),
+			'kritisch' => __( 'Action needed', self::TD ),
 		);
 		?>
-		<h2><?php esc_html_e( 'Umgebung', self::TD ); ?></h2>
+		<h2><?php esc_html_e( 'Environment', self::TD ); ?></h2>
 		<?php $this->render_environment_table( $colors ); ?>
 
 		<h2><?php esc_html_e( 'Plugins', self::TD ); ?></h2>
@@ -1602,10 +1660,10 @@ final class PZP_Plugin_Health {
 				<tr>
 					<th style="width:22%"><?php esc_html_e( 'Plugin', self::TD ); ?></th>
 					<th style="width:10%"><?php esc_html_e( 'Version', self::TD ); ?></th>
-					<th style="width:12%"><?php esc_html_e( 'Letztes Update', self::TD ); ?></th>
-					<th style="width:10%"><?php esc_html_e( 'Getestet bis', self::TD ); ?></th>
-					<th style="width:12%"><?php esc_html_e( 'Zustand', self::TD ); ?></th>
-					<th><?php esc_html_e( 'Befund', self::TD ); ?></th>
+					<th style="width:12%"><?php esc_html_e( 'Last updated', self::TD ); ?></th>
+					<th style="width:10%"><?php esc_html_e( 'Tested up to', self::TD ); ?></th>
+					<th style="width:12%"><?php esc_html_e( 'Status', self::TD ); ?></th>
+					<th><?php esc_html_e( 'Finding', self::TD ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -1614,7 +1672,7 @@ final class PZP_Plugin_Health {
 					<td>
 						<strong><?php echo esc_html( $item['name'] ); ?></strong>
 						<?php if ( ! $item['active'] ) : ?>
-							<span class="description"> (<?php esc_html_e( 'inaktiv', self::TD ); ?>)</span>
+							<span class="description"> (<?php esc_html_e( 'inactive', self::TD ); ?>)</span>
 						<?php endif; ?>
 					</td>
 					<td><?php echo esc_html( $item['version'] ); ?></td>
@@ -1637,9 +1695,9 @@ final class PZP_Plugin_Health {
 			</tbody>
 		</table>
 		<p class="description">
-			<?php echo esc_html( sprintf( __( 'Geprüft gegen WordPress %s.', self::TD ), $report['wp'] ) ); ?>
-			<?php esc_html_e( '„Externe Quelle" heißt, dass das Plugin im Verzeichnis nicht gefunden wurde und WordPress es auch nie von dort bezogen hat — bei Premium-Plugins der Normalfall.', self::TD ); ?>
-			<?php esc_html_e( '„Eigener Update-Weg" heißt, dass das Plugin über den Header „Update URI" ein eigenes Update-Ziel angibt und die Aktualität nicht geprüft werden konnte. Plugins auf GitHub werden anhand des letzten Releases und der readme.txt nach denselben Kriterien bewertet wie Verzeichnis-Plugins.', self::TD ); ?>
+			<?php echo esc_html( sprintf( __( 'Checked against WordPress %s.', self::TD ), $report['wp'] ) ); ?>
+			<?php esc_html_e( '"External source" means the plugin wasn\'t found in the directory and WordPress never got it from there either — normal for premium plugins.', self::TD ); ?>
+			<?php esc_html_e( '“Own update source” means the plugin names its own update target in its “Update URI” header and its freshness could not be checked. Plugins on GitHub are rated by their latest release and readme.txt using the same criteria as directory plugins.', self::TD ); ?>
 		</p>
 		<?php
 	}
@@ -1649,9 +1707,9 @@ final class PZP_Plugin_Health {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Richtet den Zeitplan gleich bei der Aktivierung ein und plant den
-	 * Erstlauf, sodass nach der Ersteinrichtung ohne weiteres Zutun ein
-	 * Bericht entsteht und danach im gewählten Abstand automatisch geprüft wird.
+	 * Sets up the schedule right on activation and schedules the first run,
+	 * so a report is produced after initial setup without further action
+	 * and checks then run automatically at the chosen interval.
 	 */
 	public static function activate() {
 		$instance = self::instance();

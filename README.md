@@ -1,6 +1,6 @@
-# WP Plugin Health Check
+# Plugin Health Check
 
-**Version:** 1.5.6
+**Version:** 1.5.7
 
 A WordPress admin tool that checks every installed plugin against the WordPress.org directory and flags plugins that have been closed, removed, or not updated in a long time.
 
@@ -44,7 +44,7 @@ This project follows [Semantic Versioning](https://semver.org/) (`major.minor.pa
 
 ## License
 
-GPL-2.0-or-later — see [license.txt](vendor/plugin-update-checker/license.txt) for the bundled library's license; the plugin itself is licensed under the same terms.
+GPL-2.0-or-later — see [license.txt](lib/plugin-update-checker/license.txt) for the bundled library's license; the plugin itself is licensed under the same terms.
 
 ## Author
 

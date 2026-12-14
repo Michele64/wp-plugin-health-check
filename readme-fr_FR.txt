@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.6
+Stable tag: 1.5.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.5.7 =
+* L'anglais est désormais la langue source et le nom affiché est « Plugin Health Check » (allemand, danois, italien et français en traductions) ; le vérificateur de mises à jour passe en 6.x et la fenêtre « Voir les détails » se replie désormais aussi sur la même langue (p. ex. de_AT affiche le texte allemand).
 
 = 1.5.6 =
 * Le vérificateur de mises à jour n'est plus chargé que dans le backend, via cron et dans WP-CLI ; le frontend ne charge plus les fichiers de mise à jour à chaque requête.
