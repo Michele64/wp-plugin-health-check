@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/Michele64/wp-plugin-health-check
  * Update URI:        https://github.com/Michele64/wp-plugin-health-check
  * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.5.2
+ * Version:           1.5.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -1158,6 +1158,7 @@ final class PZP_Plugin_Health {
 						<?php if ( ! empty( $report['source'] ) ) : ?>
 							(<?php echo 'auto' === $report['source'] ? esc_html__( 'automatisch', self::TD ) : esc_html__( 'manuell', self::TD ); ?>)
 						<?php endif; ?>
+						&middot; <?php echo esc_html( sprintf( 'WordPress %1$s / PHP %2$s', get_bloginfo( 'version' ), PHP_VERSION ) ); ?>
 					</span>
 				<?php endif; ?>
 			</form>
