@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/Michele64/wp-plugin-health-check
  * Update URI:        https://github.com/Michele64/wp-plugin-health-check
  * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.5.5
+ * Version:           1.5.6
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -18,8 +18,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Automatic updates via the public GitHub repo.
-if ( file_exists( __DIR__ . '/vendor/plugin-update-checker/plugin-update-checker.php' ) ) {
+/**
+ * Automatic updates via the public GitHub repo.
+ *
+ * Only called in the backend, on cron and in WP-CLI (see below): updates are only
+ * checked and installed there, so the frontend does not load the updater files.
+ */
+function pzp_init_updater() {
+	if ( ! file_exists( __DIR__ . '/vendor/plugin-update-checker/plugin-update-checker.php' ) ) {
+		return;
+	}
 	require_once __DIR__ . '/vendor/plugin-update-checker/plugin-update-checker.php';
 
 	$pzp_update_checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
@@ -64,6 +72,10 @@ if ( file_exists( __DIR__ . '/vendor/plugin-update-checker/plugin-update-checker
 			return $info;
 		}
 	);
+}
+
+if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+	pzp_init_updater();
 }
 
 final class PZP_Plugin_Health {

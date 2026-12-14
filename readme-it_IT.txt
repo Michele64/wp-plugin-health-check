@@ -4,7 +4,7 @@ Tags: plugin, manutenzione, sicurezza, aggiornamenti
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.5
+Stable tag: 1.5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ I risultati compaiono direttamente come colonna aggiuntiva nell'elenco standard 
 Gli aggiornamenti vengono recuperati automaticamente dal repository GitHub — non è necessario alcun server di aggiornamento separato.
 
 == Changelog ==
+
+= 1.5.6 =
+* Il controllo degli aggiornamenti viene ora caricato solo nel backend, nel cron e in WP-CLI; il frontend non carica più i file dell'updater a ogni richiesta.
 
 = 1.5.5 =
 * L'e-mail di notifica segnala ora anche WordPress o PHP obsoleti (stato «Azione necessaria» nella tabella «Ambiente»), non solo i plugin critici. Come per i plugin vale «solo per nuovi riscontri».
