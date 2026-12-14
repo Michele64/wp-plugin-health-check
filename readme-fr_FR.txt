@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.5.1 =
+* Le lien « Page d'accueil de l'extension » (liste des extensions et fenêtre de détails) pointe désormais vers le dépôt GitHub au lieu de chesi.net (en-tête « Plugin URI »).
 
 = 1.5.0 =
 * Les extensions sur GitHub sont désormais évaluées selon les mêmes critères que celles du répertoire WordPress.org : la date de la dernière release et « Tested up to » du readme.txt de la release remplacent les données du répertoire. Une extension GitHub entretenue apparaît donc comme « Maintenu », une extension non mise à jour depuis longtemps comme « À vérifier » ou « Action requise ». Cela vaut aussi pour État des extensions lui-même.

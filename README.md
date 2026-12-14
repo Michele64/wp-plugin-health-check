@@ -1,6 +1,6 @@
 # WP Plugin Health Check
 
-**Version:** 1.5.0
+**Version:** 1.5.1
 
 A WordPress admin tool that checks every installed plugin against the WordPress.org directory and flags plugins that have been closed, removed, or not updated in a long time.
 

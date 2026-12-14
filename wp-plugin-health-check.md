@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-**Version:** 1.5.0
+**Version:** 1.5.1
 
 Versionierung nach Schema `major.minor.patch`. Die Version wird beim Entwickeln von Hand an allen Stellen eingetragen: Plugin-Header, `Stable tag` in `readme.txt` und allen `readme-{locale}.txt` sowie die Zeile `**Version:**` in `README.md` und in dieser Datei. `./release.sh` liest sie nur, prüft die Übereinstimmung und veröffentlicht.
 

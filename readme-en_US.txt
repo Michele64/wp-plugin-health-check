@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Results show up directly as an extra column in the regular Plugins list, as well
 Updates are pulled automatically from the GitHub repository — no separate update server needed.
 
 == Changelog ==
+
+= 1.5.1 =
+* The "Plugin Homepage" link (plugin list and details window) now points to the GitHub repository instead of chesi.net ("Plugin URI" header).
 
 = 1.5.0 =
 * Plugins on GitHub are now rated by the same criteria as plugins from the WordPress.org directory: the date of the latest release and "Tested up to" from the release's readme.txt replace the directory data. A currently maintained GitHub plugin therefore shows as "Maintained", one that has not been updated for a long time as "Review" or "Action needed". This also applies to Plugin Health Check itself.

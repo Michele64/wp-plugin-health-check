@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.5.1 =
+* Linket "Plugin-hjemmeside" (pluginlisten og detaljevinduet) peger nu på GitHub-repositoriet i stedet for chesi.net (headeren "Plugin URI").
 
 = 1.5.0 =
 * Plugins på GitHub vurderes nu efter samme kriterier som plugins fra WordPress.org-kataloget: Datoen for seneste udgivelse og "Tested up to" fra udgivelsens readme.txt erstatter katalogdataene. Et aktuelt vedligeholdt GitHub-plugin vises dermed som "Vedligeholdt", et der ikke har været opdateret længe som "Kontrollér" eller "Handling nødvendig". Det gælder også selve Plugin-tilstand.
