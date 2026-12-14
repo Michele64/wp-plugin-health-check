@@ -4,7 +4,7 @@ Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Resultaterne vises direkte som en ekstra kolonne i den almindelige plugin-oversi
 Opdateringer hentes automatisk via GitHub-repositoriet — ingen separat opdateringsserver nødvendig.
 
 == Changelog ==
+
+= 1.5.0 =
+* Plugins på GitHub vurderes nu efter samme kriterier som plugins fra WordPress.org-kataloget: Datoen for seneste udgivelse og "Tested up to" fra udgivelsens readme.txt erstatter katalogdataene. Et aktuelt vedligeholdt GitHub-plugin vises dermed som "Vedligeholdt", et der ikke har været opdateret længe som "Kontrollér" eller "Handling nødvendig". Det gælder også selve Plugin-tilstand.
+* Forespørgslen bruger udgivelses-feedet og raw.githubusercontent.com og belaster ikke GitHub-API'ets strenge grænse; kun repositories uden udgivelse bruger API'et som reserve (med token, hvis defineret).
+* Kan GitHub ikke kontaktes, vises "Eget opdateringssted" (info) i stedet for en alarm. Plugins, hvis Update URI peger på en anden vært, vurderes stadig ikke.
+* Nye tekster oversat til engelsk, dansk, italiensk og fransk.
 
 = 1.4.0 =
 * Plugins med eget opdateringssted genkendes nu: Angiver et plugin i headeren "Update URI" en anden vært end WordPress.org (f.eks. GitHub), vises det som "Eget opdateringssted" i stedet for "Ekstern kilde" og kontrolleres ikke mod WordPress.org-kataloget. Det gælder også selve Plugin-tilstand (Update URI peger på dets GitHub-repository).

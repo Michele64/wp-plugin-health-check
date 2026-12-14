@@ -4,7 +4,7 @@ Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.5.0 =
+* Plugins auf GitHub werden jetzt nach denselben Kriterien bewertet wie Plugins aus dem WordPress.org-Verzeichnis: Das Datum des letzten Releases und „Tested up to" aus der readme.txt des Releases ersetzen die Verzeichnisdaten. Ein aktuell gepflegtes GitHub-Plugin erscheint damit als „Gepflegt", ein lange nicht aktualisiertes als „Prüfen" bzw. „Handlungsbedarf". Das gilt auch für die Plugin-Zustandsprüfung selbst.
+* Die Abfrage nutzt den Release-Feed und raw.githubusercontent.com und belastet das strenge Abfragelimit der GitHub-API nicht; nur bei Repositories ohne Release wird die API (mit Token, falls definiert) als Rückfall genutzt.
+* Ist GitHub nicht erreichbar, erscheint „Eigener Update-Weg" (Info) statt eines Alarms. Plugins mit Update URI auf einen anderen Host werden weiterhin nicht bewertet.
+* Neue Texte auf Englisch, Dänisch, Italienisch und Französisch übersetzt.
 
 = 1.4.0 =
 * Plugins mit eigenem Update-Weg werden jetzt erkannt: Gibt ein Plugin im Header „Update URI" einen anderen Host als WordPress.org an (z. B. GitHub), erscheint es als „Eigener Update-Weg" statt als „Externe Quelle" und wird nicht gegen das WordPress.org-Verzeichnis geprüft. Das gilt auch für die Plugin-Zustandsprüfung selbst (Update URI auf ihr GitHub-Repository).

@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.5.0 =
+* Les extensions sur GitHub sont désormais évaluées selon les mêmes critères que celles du répertoire WordPress.org : la date de la dernière release et « Tested up to » du readme.txt de la release remplacent les données du répertoire. Une extension GitHub entretenue apparaît donc comme « Maintenu », une extension non mise à jour depuis longtemps comme « À vérifier » ou « Action requise ». Cela vaut aussi pour État des extensions lui-même.
+* La requête utilise le flux des releases et raw.githubusercontent.com et ne sollicite pas la limite stricte de l'API GitHub ; seuls les dépôts sans release recourent à l'API (avec le jeton, s'il est défini).
+* Si GitHub est inaccessible, « Source de mise à jour propre » (info) s'affiche au lieu d'une alerte. Les extensions dont l'Update URI pointe vers un autre hôte ne sont toujours pas évaluées.
+* Nouveaux textes traduits en anglais, danois, italien et français.
 
 = 1.4.0 =
 * Les extensions avec leur propre source de mise à jour sont désormais reconnues : si une extension indique dans l'en-tête « Update URI » un hôte autre que WordPress.org (p. ex. GitHub), elle apparaît comme « Source de mise à jour propre » au lieu de « Source externe » et n'est pas vérifiée par rapport au répertoire WordPress.org. Cela vaut aussi pour État des extensions lui-même (Update URI vers son dépôt GitHub).

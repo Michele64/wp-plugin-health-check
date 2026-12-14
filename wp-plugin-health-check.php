@@ -4,7 +4,7 @@
  * Plugin URI:        https://chesi.net/
  * Update URI:        https://github.com/Michele64/wp-plugin-health-check
  * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -322,17 +322,37 @@ final class PZP_Plugin_Health {
 		);
 
 		// Plugins mit eigenem Update-Weg (Header "Update URI" auf einen anderen
-		// Host, z. B. GitHub) bezieht WordPress nicht von WordPress.org. Sie
-		// werden deshalb nicht gegen das Verzeichnis geprüft — ein Treffer mit
-		// gleichem Ordnernamen wäre ohnehin ein anderes Plugin.
+		// Host) bezieht WordPress nicht von WordPress.org; ein Treffer mit
+		// gleichem Ordnernamen wäre ohnehin ein anderes Plugin. Liegt das
+		// Plugin auf GitHub, wird es anhand von letztem Release und readme.txt
+		// nach denselben Kriterien bewertet wie ein Verzeichnis-Plugin.
 		$update_host = $this->update_uri_host( $data );
 		if ( '' !== $update_host ) {
 			$item['source'] = 'custom';
-			$this->flag(
-				$item,
-				'info',
-				sprintf( __( 'Aktualisiert sich über %s (Update URI) und nicht über WordPress.org. Die Aktualität wird nicht gegen das Verzeichnis geprüft.', self::TD ), $update_host )
-			);
+
+			$repo = 'github.com' === $update_host ? $this->github_repo( $data ) : null;
+
+			if ( ! $repo ) {
+				$this->flag(
+					$item,
+					'info',
+					sprintf( __( 'Aktualisiert sich über %s (Update URI) und nicht über WordPress.org. Die Aktualität wird nicht gegen das Verzeichnis geprüft.', self::TD ), $update_host )
+				);
+				return $item;
+			}
+
+			$github = $this->github_info( $repo[0], $repo[1] );
+
+			if ( is_wp_error( $github ) ) {
+				$this->flag( $item, 'info', __( 'Aktualisiert sich über GitHub (Update URI), aber GitHub war nicht abrufbar. Die Aktualität konnte nicht geprüft werden.', self::TD ) );
+				return $item;
+			}
+
+			$item['source']       = 'github';
+			$item['last_updated'] = $github['last_updated'];
+			$item['tested']       = $github['tested'];
+
+			$this->evaluate_age( $item, $settings );
 			return $item;
 		}
 
@@ -374,6 +394,16 @@ final class PZP_Plugin_Health {
 		$item['last_updated'] = isset( $info->last_updated ) ? $info->last_updated : '';
 		$item['tested']       = isset( $info->tested ) ? $info->tested : '';
 
+		$this->evaluate_age( $item, $settings );
+
+		return $item;
+	}
+
+	/**
+	 * Bewertet Alter des letzten Updates und „Getestet bis" — für Verzeichnis-
+	 * und GitHub-Plugins nach denselben Kriterien.
+	 */
+	private function evaluate_age( &$item, $settings ) {
 		$months = $this->months_since( $item['last_updated'] );
 
 		if ( null !== $months ) {
@@ -403,8 +433,91 @@ final class PZP_Plugin_Health {
 				)
 			);
 		}
+	}
 
-		return $item;
+	/** Owner und Repository aus der Update URI (github.com/<owner>/<repo>) oder null. */
+	private function github_repo( $data ) {
+		$path  = trim( (string) wp_parse_url( (string) $data['UpdateURI'], PHP_URL_PATH ), '/' );
+		$parts = explode( '/', $path );
+
+		if ( count( $parts ) < 2 ) {
+			return null;
+		}
+
+		$owner = $parts[0];
+		$repo  = preg_replace( '/\.git$/', '', $parts[1] );
+
+		if ( ! preg_match( '/^[A-Za-z0-9_.-]+$/', $owner ) || ! preg_match( '/^[A-Za-z0-9_.-]+$/', $repo ) ) {
+			return null;
+		}
+
+		return array( $owner, $repo );
+	}
+
+	/**
+	 * Holt Datum des letzten Releases und „Tested up to" aus der readme.txt.
+	 *
+	 * Der Release-Feed und raw.githubusercontent.com zählen nicht gegen das
+	 * strenge Abfragelimit der GitHub-API (60/Stunde je IP); nur ohne Release
+	 * wird die API als Rückfall genutzt (mit Token, falls definiert).
+	 *
+	 * @return array|WP_Error array( 'last_updated' => string, 'tested' => string )
+	 */
+	private function github_info( $owner, $repo ) {
+		$args = array(
+			'timeout'    => 10,
+			'user-agent' => 'wp-plugin-health-check',
+		);
+
+		$last_updated = '';
+		$ref          = 'HEAD';
+
+		$feed = wp_remote_get( sprintf( 'https://github.com/%s/%s/releases.atom', $owner, $repo ), $args );
+		if ( is_wp_error( $feed ) ) {
+			return $feed;
+		}
+		if ( 200 !== (int) wp_remote_retrieve_response_code( $feed ) ) {
+			return new WP_Error( 'pzp_github', 'HTTP ' . (int) wp_remote_retrieve_response_code( $feed ) );
+		}
+
+		$xml = (string) wp_remote_retrieve_body( $feed );
+		if ( preg_match( '#<entry>(.*?)</entry>#s', $xml, $entry ) ) {
+			if ( preg_match( '#<updated>([^<]+)</updated>#', $entry[1], $m ) ) {
+				$last_updated = $m[1];
+			}
+			if ( preg_match( '#href="[^"]*/releases/tag/([^"]+)"#', $entry[1], $m ) ) {
+				$ref = $m[1];
+			}
+		}
+
+		if ( '' === $last_updated ) {
+			// Noch kein Release: Zeitpunkt des letzten Pushs über die API.
+			if ( defined( 'WPHC_GITHUB_TOKEN' ) && WPHC_GITHUB_TOKEN ) {
+				$args['headers'] = array( 'Authorization' => 'Bearer ' . WPHC_GITHUB_TOKEN );
+			}
+			$api = wp_remote_get( sprintf( 'https://api.github.com/repos/%s/%s', $owner, $repo ), $args );
+			if ( is_wp_error( $api ) ) {
+				return $api;
+			}
+			$json = json_decode( (string) wp_remote_retrieve_body( $api ), true );
+			if ( 200 !== (int) wp_remote_retrieve_response_code( $api ) || empty( $json['pushed_at'] ) ) {
+				return new WP_Error( 'pzp_github', 'HTTP ' . (int) wp_remote_retrieve_response_code( $api ) );
+			}
+			$last_updated = $json['pushed_at'];
+		}
+
+		$tested = '';
+		$readme = wp_remote_get( sprintf( 'https://raw.githubusercontent.com/%s/%s/%s/readme.txt', $owner, $repo, $ref ), array_diff_key( $args, array( 'headers' => 1 ) ) );
+		if ( ! is_wp_error( $readme ) && 200 === (int) wp_remote_retrieve_response_code( $readme ) ) {
+			if ( preg_match( '/^Tested up to:\s*([0-9]+(?:\.[0-9]+){0,2})/mi', (string) wp_remote_retrieve_body( $readme ), $m ) ) {
+				$tested = $m[1];
+			}
+		}
+
+		return array(
+			'last_updated' => $last_updated,
+			'tested'       => $tested,
+		);
 	}
 
 	/**
@@ -1353,7 +1466,7 @@ final class PZP_Plugin_Health {
 		<p class="description">
 			<?php echo esc_html( sprintf( __( 'Geprüft gegen WordPress %s.', self::TD ), $report['wp'] ) ); ?>
 			<?php esc_html_e( '„Externe Quelle" heißt, dass das Plugin im Verzeichnis nicht gefunden wurde und WordPress es auch nie von dort bezogen hat — bei Premium-Plugins der Normalfall.', self::TD ); ?>
-			<?php esc_html_e( '„Eigener Update-Weg" heißt, dass das Plugin über den Header „Update URI" ein eigenes Update-Ziel (z. B. GitHub) angibt und deshalb nicht gegen das Verzeichnis geprüft wird.', self::TD ); ?>
+			<?php esc_html_e( '„Eigener Update-Weg" heißt, dass das Plugin über den Header „Update URI" ein eigenes Update-Ziel angibt und die Aktualität nicht geprüft werden konnte. Plugins auf GitHub werden anhand des letzten Releases und der readme.txt nach denselben Kriterien bewertet wie Verzeichnis-Plugins.', self::TD ); ?>
 		</p>
 		<?php
 	}

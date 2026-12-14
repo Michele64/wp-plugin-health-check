@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-**Version:** 1.4.0
+**Version:** 1.5.0
 
 Versionierung nach Schema `major.minor.patch`. Die Version wird beim Entwickeln von Hand an allen Stellen eingetragen: Plugin-Header, `Stable tag` in `readme.txt` und allen `readme-{locale}.txt` sowie die Zeile `**Version:**` in `README.md` und in dieser Datei. `./release.sh` liest sie nur, prüft die Übereinstimmung und veröffentlicht.
 
@@ -35,9 +35,15 @@ WP-Cron läuft nur bei Seitenaufrufen. Bei wenig Verkehr oder gesetztem `DISABLE
 
 Die Einstellungsseite warnt, wenn `DISABLE_WP_CRON` gesetzt oder der nächste Lauf mehr als einen Tag überfällig ist.
 
-## Plugins mit eigenem Update-Weg
+## Plugins mit eigenem Update-Weg (Header `Update URI`)
 
-Hat ein Plugin im Header `Update URI` einen anderen Host als wordpress.org (z. B. `https://github.com/Michele64/<repo>`), setzt `scan_item()` `source = custom`, Stufe `info` und fragt die WordPress.org-API gar nicht erst ab. Angezeigt wird „Eigener Update-Weg" statt „Externe Quelle". WordPress selbst fragt für solche Plugins ebenfalls nicht bei wordpress.org nach (ab 5.8). Dieses Plugin trägt deshalb selbst `Update URI: https://github.com/Michele64/wp-plugin-health-check` im Header.
+Zeigt `Update URI` auf einen anderen Host als wordpress.org, fragt `scan_item()` die WordPress.org-API nicht ab (ein Treffer mit gleichem Ordnernamen wäre ein anderes Plugin). WordPress selbst fragt für solche Plugins ab 5.8 ebenfalls nicht bei wordpress.org nach.
+
+- **`github.com/<owner>/<repo>`:** `github_info()` liest den Zeitpunkt des letzten Releases aus `https://github.com/<owner>/<repo>/releases.atom` und `Tested up to` aus `raw.githubusercontent.com/<owner>/<repo>/<tag>/readme.txt`. Beide Quellen zählen nicht gegen das API-Limit (60/Stunde je IP ohne Token). Nur ohne Release wird `api.github.com/repos/<owner>/<repo>` (`pushed_at`) als Rückfall genutzt, mit `WPHC_GITHUB_TOKEN`, falls definiert. Danach bewertet `evaluate_age()` genau wie bei Verzeichnis-Plugins (`notice_months`, `stale_months`, „Getestet bis"). `source = github`, Anzeige „Gepflegt" / „Prüfen" / „Handlungsbedarf".
+- **GitHub nicht erreichbar** (404, privat, Timeout): Stufe `info`, `source = custom`, Anzeige „Eigener Update-Weg" — kein Alarm.
+- **Anderer Host:** Stufe `info`, `source = custom`, nicht bewertet.
+
+Dieses Plugin trägt `Update URI: https://github.com/Michele64/wp-plugin-health-check` im Header und wird so nach denselben Kriterien bewertet wie jedes Verzeichnis-Plugin. Voraussetzung ist ein Release samt `readme.txt` mit `Tested up to` im Tag.
 
 ## „Jetzt prüfen" mit Fortschrittsanzeige
 

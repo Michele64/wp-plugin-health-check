@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Results show up directly as an extra column in the regular Plugins list, as well
 Updates are pulled automatically from the GitHub repository — no separate update server needed.
 
 == Changelog ==
+
+= 1.5.0 =
+* Plugins on GitHub are now rated by the same criteria as plugins from the WordPress.org directory: the date of the latest release and "Tested up to" from the release's readme.txt replace the directory data. A currently maintained GitHub plugin therefore shows as "Maintained", one that has not been updated for a long time as "Review" or "Action needed". This also applies to Plugin Health Check itself.
+* The lookup uses the release feed and raw.githubusercontent.com and does not touch GitHub's strict API rate limit; only repositories without a release fall back to the API (with the token, if defined).
+* If GitHub cannot be reached, "Own update source" (info) is shown instead of an alarm. Plugins whose Update URI points to another host are still not rated.
+* New texts translated into English, Danish, Italian and French.
 
 = 1.4.0 =
 * Plugins with their own update source are now recognised: if a plugin names a host other than WordPress.org in its "Update URI" header (e.g. GitHub), it is shown as "Own update source" instead of "External source" and is not checked against the WordPress.org directory. This also applies to Plugin Health Check itself (Update URI pointing to its GitHub repository).
