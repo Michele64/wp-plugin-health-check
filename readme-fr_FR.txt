@@ -4,7 +4,7 @@ Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.4
+Stable tag: 1.5.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Les résultats apparaissent directement dans une colonne supplémentaire de la l
 Les mises à jour sont récupérées automatiquement depuis le dépôt GitHub — aucun serveur de mise à jour séparé n'est nécessaire.
 
 == Changelog ==
+
+= 1.5.5 =
+* L'e-mail de notification signale désormais aussi un WordPress ou un PHP obsolète (état « Action requise » dans le tableau « Environnement »), pas seulement les extensions critiques. Comme pour les extensions, « uniquement pour les nouveaux constats » s'applique.
 
 = 1.5.4 =
 * La page du rapport affiche désormais WordPress et PHP dans un tableau « Environnement » avec version, version recommandée, état et constat (source : WordPress.org, comme Santé du site ; aucun hôte supplémentaire).

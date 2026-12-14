@@ -474,3 +474,7 @@ msgid ""
 msgstr ""
 "Le versioni consigliate provengono da WordPress.org (stessa fonte di "
 "Strumenti → Salute del sito)."
+
+#: wp-plugin-health-check.php:800
+msgid "[%s] WordPress/PHP braucht Aufmerksamkeit"
+msgstr "[%s] WordPress/PHP richiede attenzione"

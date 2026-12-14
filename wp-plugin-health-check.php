@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/Michele64/wp-plugin-health-check
  * Update URI:        https://github.com/Michele64/wp-plugin-health-check
  * Description:       Prüft alle installierten Plugins gegen das WordPress.org-Verzeichnis und meldet geschlossene, verwaiste oder lange nicht mehr gepflegte Plugins.
- * Version:           1.5.4
+ * Version:           1.5.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -777,9 +777,18 @@ final class PZP_Plugin_Health {
 			}
 		);
 
-		$state = $this->state();
+		// Veraltetes WordPress/PHP (Handlungsbedarf) wird wie ein kritisches Plugin gemeldet.
+		$env_critical = array();
+		foreach ( $this->environment_rows() as $row ) {
+			if ( 'kritisch' === $row['level'] ) {
+				$env_critical[ 'env:' . strtolower( $row['name'] ) ] = $row;
+			}
+		}
 
-		if ( ! $critical ) {
+		$all_keys = array_merge( array_keys( $critical ), array_keys( $env_critical ) );
+		$state    = $this->state();
+
+		if ( ! $all_keys ) {
 			// Nichts mehr offen: Merkliste leeren, damit ein erneuter Befund wieder gemeldet wird.
 			if ( $state['notified'] ) {
 				$this->update_state( array( 'notified' => array() ) );
@@ -787,7 +796,7 @@ final class PZP_Plugin_Health {
 			return;
 		}
 
-		$new = array_diff( array_keys( $critical ), (array) $state['notified'] );
+		$new = array_diff( $all_keys, (array) $state['notified'] );
 
 		if ( ! empty( $settings['email_only_new'] ) && ! $new ) {
 			return;
@@ -797,18 +806,28 @@ final class PZP_Plugin_Health {
 		foreach ( $critical as $file => $item ) {
 			$lines[] = sprintf( '- %s (%s)', $item['name'], implode( ' ', $item['messages'] ) );
 		}
+		foreach ( $env_critical as $row ) {
+			$lines[] = sprintf( '- %s %s (%s)', $row['name'], $row['version'], implode( ' ', $row['messages'] ) );
+		}
 
 		// Umgebung der Website (Produktnamen, daher nicht übersetzt).
 		$environment = sprintf( 'WordPress %1$s / PHP %2$s', get_bloginfo( 'version' ), PHP_VERSION );
 
+		$site = wp_specialchars_decode( get_bloginfo( 'name' ) );
+		if ( $critical ) {
+			$subject = sprintf( __( '[%1$s] %2$d Plugins brauchen Aufmerksamkeit', self::TD ), $site, count( $critical ) );
+		} else {
+			$subject = sprintf( __( '[%s] WordPress/PHP braucht Aufmerksamkeit', self::TD ), $site );
+		}
+
 		$sent = wp_mail(
 			$settings['email_to'],
-			sprintf( __( '[%1$s] %2$d Plugins brauchen Aufmerksamkeit', self::TD ), wp_specialchars_decode( get_bloginfo( 'name' ) ), count( $critical ) ),
+			$subject,
 			implode( "\n", $lines ) . "\n\n" . $environment . "\n" . admin_url( 'tools.php?page=' . self::SLUG )
 		);
 
 		if ( $sent ) {
-			$this->update_state( array( 'notified' => array_keys( $critical ) ) );
+			$this->update_state( array( 'notified' => $all_keys ) );
 		}
 	}
 

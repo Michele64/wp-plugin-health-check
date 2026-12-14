@@ -466,3 +466,7 @@ msgid ""
 msgstr ""
 "Versionsanbefalingerne kommer fra WordPress.org (samme kilde som Værktøjer →"
 " Webstedets tilstand)."
+
+#: wp-plugin-health-check.php:800
+msgid "[%s] WordPress/PHP braucht Aufmerksamkeit"
+msgstr "[%s] WordPress/PHP kræver opmærksomhed"

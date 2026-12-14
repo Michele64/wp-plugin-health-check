@@ -1,6 +1,6 @@
 # WP Plugin Health Check
 
-**Version:** 1.5.4
+**Version:** 1.5.5
 
 A WordPress admin tool that checks every installed plugin against the WordPress.org directory and flags plugins that have been closed, removed, or not updated in a long time.
 
@@ -9,7 +9,7 @@ A WordPress admin tool that checks every installed plugin against the WordPress.
 - Adds a "Zustand" (health) column to the Plugins list, with a warning row for anything that needs attention
 - Configurable thresholds for "check this" vs. "action needed" (based on months since last update)
 - **Automatic checks after setup:** the first scan starts by itself shortly after activation, then the plugin re-checks in the background at a chosen interval and time (daily / weekly / monthly, default Monday 03:00) via WP-Cron
-- Optional email notification when action is needed (by default only when new findings have appeared); the mail also lists the site's WordPress and PHP version
+- Optional email notification when action is needed (by default only when new findings have appeared); the mail also reports outdated WordPress/PHP (status "action needed") and lists the site's WordPress and PHP version
 - Plugins on GitHub (header `Update URI` pointing to `github.com/<owner>/<repo>`) are rated by the same criteria as directory plugins, based on their latest release and the `Tested up to` line of the release's `readme.txt`; other custom update sources are labelled "Eigener Update-Weg" and not rated
 - "Check now" with a progress bar, plugin by plugin
 - The schedule repairs itself if the cron entry goes missing; the settings page shows the last and next run and warns if WP-Cron is not running reliably

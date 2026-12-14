@@ -4,7 +4,7 @@ Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.4
+Stable tag: 1.5.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.5.5 =
+* Die E-Mail-Benachrichtigung meldet jetzt auch ein veraltetes WordPress oder PHP (Zustand „Handlungsbedarf" in der Tabelle „Umgebung"), nicht nur kritische Plugins. Wie bei Plugins gilt „nur bei neuen Befunden".
 
 = 1.5.4 =
 * Die Berichtsseite zeigt WordPress und PHP jetzt als Tabelle „Umgebung" mit Version, empfohlener Version, Zustand und Befund (Quelle: WordPress.org, wie „Website-Zustand"; keine zusätzlichen Hosts).

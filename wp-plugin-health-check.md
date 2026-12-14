@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-**Version:** 1.5.4
+**Version:** 1.5.5
 
 Versionierung nach Schema `major.minor.patch`. Die Version wird beim Entwickeln von Hand an allen Stellen eingetragen: Plugin-Header, `Stable tag` in `readme.txt` und allen `readme-{locale}.txt` sowie die Zeile `**Version:**` in `README.md` und in dieser Datei. `./release.sh` liest sie nur, prüft die Übereinstimmung und veröffentlicht.
 
@@ -28,6 +28,8 @@ Nach jedem automatischen Lauf wird bei Plugins mit „Handlungsbedarf" gemailt. 
 ### Umgebung (ab 1.5.4)
 
 Die Berichtsseite enthält über der Plugin-Tabelle die Tabelle „Umgebung" (WordPress, PHP) mit Version, Empfohlen, Zustand und Befund. Die Werte werden bei jedem Seitenaufruf live bewertet und nicht im Bericht gespeichert. Quellen wie bei „Website-Zustand": WordPress über den von WordPress selbst gepflegten Transient `update_core` (Hauptversion neuer = „Prüfen", Wartungs-/Sicherheitsupdate offen = „Handlungsbedarf"), PHP über `wp_check_php_version()` (api.wordpress.org; kein Sicherheitssupport oder unter WordPress-Minimum = „Handlungsbedarf", nur noch Sicherheitsupdates = „Prüfen"). Es gibt keine Verbindung zu zusätzlichen Hosts und keinen neuen Endpunkt.
+
+Ab 1.5.5 zählen Zeilen mit „Handlungsbedarf" (WordPress/PHP) bei der E-Mail wie kritische Plugins: Sie stehen in der Mail, werden mit dem Schlüssel `env:wordpress` bzw. `env:php` in der Merkliste geführt (Option „nur bei neuen Befunden" gilt auch hier), und ohne kritische Plugins lautet der Betreff „WordPress/PHP braucht Aufmerksamkeit".
 
 ### WP-Cron-Hinweis
 
