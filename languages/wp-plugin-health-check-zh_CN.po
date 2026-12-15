@@ -1,0 +1,291 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: wp-plugin-health-check\n"
+"Last-Translator: Michele Chesi\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "\"External source\" means the plugin wasn't found in the directory and WordPress never got it from there either — normal for premium plugins."
+msgstr "“外部来源”表示在目录中找不到该插件,WordPress 也从未从那里获取过它——这在付费插件中很常见。"
+
+msgid "Action needed"
+msgstr "需要处理"
+
+msgid "Action needed after"
+msgstr "超过以下时间需要处理"
+
+msgid "Automatic check"
+msgstr "自动检查"
+
+msgid "Check completed."
+msgstr "检查完成。"
+
+msgid "Check installed plugins automatically in the background"
+msgstr "在后台自动检查已安装的插件"
+
+msgid "Check now"
+msgstr "立即检查"
+
+msgid "Checked against WordPress %s."
+msgstr "已针对 WordPress %s 检查。"
+
+msgid "Checking %1$d of %2$d: %3$s"
+msgstr "正在检查第 %1$d 个,共 %2$d 个:%3$s"
+
+msgid "Checks all installed plugins against the WordPress.org directory and reports closed, abandoned or long-unmaintained plugins."
+msgstr "将所有已安装的插件与 WordPress.org 目录进行比对,并报告已关闭、已被放弃或长期无人维护的插件。"
+
+msgid "Component"
+msgstr "组件"
+
+msgid "Daily"
+msgstr "每天"
+
+msgid "Daily (Plugin Health Check)"
+msgstr "每天 (Plugin Health Check)"
+
+msgid "Day of month:"
+msgstr "每月的日期:"
+
+msgid "Email notifications"
+msgstr "邮件通知"
+
+msgid "Environment"
+msgstr "环境"
+
+msgid "External source"
+msgstr "外部来源"
+
+msgid "Finding"
+msgstr "发现"
+
+msgid "How to read these findings"
+msgstr "如何解读这些发现"
+
+msgid "Interval:"
+msgstr "间隔:"
+
+msgid "It is sent after an automatic check."
+msgstr "在自动检查之后发送。"
+
+msgid "Last automatic run: %s."
+msgstr "上次自动运行:%s。"
+
+msgid "Last checked:"
+msgstr "上次检查:"
+
+msgid "Last updated"
+msgstr "最后更新"
+
+msgid "Maintained"
+msgstr "维护中"
+
+msgid "Maintenance or security update to %s available."
+msgstr "有可用的维护或安全更新至 %s。"
+
+msgid "Monthly"
+msgstr "每月"
+
+msgid "Monthly (Plugin Health Check)"
+msgstr "每月 (Plugin Health Check)"
+
+msgid "Newer major version %s available."
+msgstr "有更新的主版本 %s 可用。"
+
+msgid "Next run: %s."
+msgstr "下次运行:%s。"
+
+msgid "No data yet. The first run calls the WordPress.org API once for every installed plugin and can take anywhere from thirty seconds to two minutes depending on how many you have."
+msgstr "暂无数据。首次运行会为每个已安装的插件调用一次 WordPress.org API,根据插件数量不同,可能需要 30 秒到 2 分钟。"
+
+msgid "No data yet. The first run starts automatically in the background as soon as WordPress next runs its scheduled tasks (usually within a few minutes). Alternatively, start it right away with “Check now”."
+msgstr "暂无数据。首次运行将在 WordPress 下次执行计划任务时(通常在几分钟内)自动在后台开始。您也可以通过“立即检查”马上开始。"
+
+msgid "No longer available in the directory. The plugin was likely closed — possible reasons include withdrawal by the author, a policy violation, or a security vulnerability."
+msgstr "目录中已不再提供。该插件很可能已被关闭——可能的原因包括作者撤回、违反政策或存在安全漏洞。"
+
+msgid "No permission."
+msgstr "没有权限。"
+
+msgid "No update for %d months."
+msgstr "已 %d 个月没有更新。"
+
+msgid "No update for %d months. For a plugin on a live site, this is a candidate for replacement."
+msgstr "已 %d 个月没有更新。对于正式站点上的插件,这是需要考虑替换的候选项。"
+
+msgid "No update information available; check for updates under Dashboard → Updates."
+msgstr "没有可用的更新信息;请在 仪表盘 → 更新 中检查更新。"
+
+msgid "Not checked yet"
+msgstr "尚未检查"
+
+msgid "Not sourced from the WordPress.org directory. This is normal for premium plugins; check with the vendor for how up to date it is."
+msgstr "并非来自 WordPress.org 目录。这对付费插件很正常;请向供应商确认其是否为最新。"
+
+msgid "Only send an email when new findings have appeared"
+msgstr "仅在出现新的发现时发送邮件"
+
+msgid "Only tested up to WordPress %1$s, %2$s is installed."
+msgstr "仅测试到 WordPress %1$s,当前安装的是 %2$s。"
+
+msgid "Own update source"
+msgstr "自有更新源"
+
+msgid "Plugin"
+msgstr "插件"
+
+msgid "Plugin Health"
+msgstr "Plugin Health"
+
+msgid "Plugin Health Check"
+msgstr "Plugin Health Check"
+
+msgid "Plugins"
+msgstr "插件"
+
+msgid "Preparing check …"
+msgstr "正在准备检查 …"
+
+msgid "Recipients"
+msgstr "收件人"
+
+msgid "Recommended"
+msgstr "推荐"
+
+msgid "Review"
+msgstr "待审查"
+
+msgid "Save settings"
+msgstr "保存设置"
+
+msgid "Saving report …"
+msgstr "正在保存报告 …"
+
+msgid "Send an email when action is required"
+msgstr "需要处理时发送邮件"
+
+msgid "Separate multiple addresses with a comma."
+msgstr "多个地址请用逗号分隔。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Settings saved."
+msgstr "设置已保存。"
+
+msgid "Site time zone: %s."
+msgstr "站点时区:%s。"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Supported."
+msgstr "受支持。"
+
+msgid "Supported; PHP %s is recommended."
+msgstr "受支持;推荐使用 PHP %s。"
+
+msgid "Tested up to"
+msgstr "已测试到"
+
+msgid "The \"Tested up to\" value comes from the %1$s header in %2$s. It's maintained by the plugin author and never verified by anyone else — the number can be bumped without changing a single line of code. So a finding based on it is a hint, not proof. When in doubt, the date of the last update says more about how well maintained a plugin actually is."
+msgstr "“已测试到”的值来自 %2$s 中的 %1$s 标头。它由插件作者自行维护,没有其他人验证——可以在不改动任何一行代码的情况下调高这个数字。因此,基于它的发现只是提示,而不是证明。如有疑问,最后更新日期更能说明插件的维护状况。"
+
+msgid "The PHP recommendation could not be retrieved from WordPress.org."
+msgstr "无法从 WordPress.org 获取 PHP 推荐版本。"
+
+msgid "The check was aborted:"
+msgstr "检查已中止:"
+
+msgid "The email only goes out when something is actually flagged as \"action needed.\""
+msgstr "只有在确实标记为“需要处理”时才会发送邮件。"
+
+msgid "The first run starts by itself after setup; after that the check runs at the chosen time via WP-Cron."
+msgstr "首次运行在设置完成后自动开始;此后检查会在所选时间通过 WP-Cron 运行。"
+
+msgid "The following email address(es) were invalid and were not saved: %s"
+msgstr "以下邮箱地址无效,未被保存:%s"
+
+msgid "The time is the earliest start: WP-Cron starts the check on the first page visit after it."
+msgstr "该时间为最早开始时间:WP-Cron 会在此后的第一次页面访问时启动检查。"
+
+msgid "The version recommendations come from WordPress.org (the same source as Tools → Site Health)."
+msgstr "版本推荐来自 WordPress.org(与 工具 → 站点健康 相同的来源)。"
+
+msgid "This PHP version is too old for this WordPress version (minimum: %s)."
+msgstr "此 PHP 版本对于此 WordPress 版本来说太旧(最低要求:%s)。"
+
+msgid "This PHP version no longer receives security updates."
+msgstr "此 PHP 版本不再获得安全更新。"
+
+msgid "This PHP version only receives security updates."
+msgstr "此 PHP 版本只获得安全更新。"
+
+msgid "Time:"
+msgstr "时间:"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Unknown plugin."
+msgstr "未知插件。"
+
+msgid "Up to date"
+msgstr "已是最新"
+
+msgid "Update: %s"
+msgstr "更新:%s"
+
+msgid "Updates itself via %s (Update URI), not via WordPress.org. Whether it is up to date is not checked against the directory."
+msgstr "通过 %s(Update URI)自行更新,而不是通过 WordPress.org。不会与目录核对它是否为最新。"
+
+msgid "Updates itself via GitHub (Update URI), but GitHub could not be reached. Whether it is up to date could not be checked."
+msgstr "通过 GitHub(Update URI)自行更新,但无法连接到 GitHub。无法检查它是否为最新。"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Warn after"
+msgstr "超过以下时间后警告"
+
+msgid "Warning: WP-Cron does not seem to run reliably on this site (disabled or run overdue). Without a system cron job that calls wp-cron.php regularly, the automatic check only happens when the site is visited."
+msgstr "警告:WP-Cron 在此站点上似乎无法可靠运行(已禁用或运行延迟)。如果没有定期调用 wp-cron.php 的系统 cron 任务,自动检查只会在有人访问站点时进行。"
+
+msgid "Weekday:"
+msgstr "星期:"
+
+msgid "Weekly"
+msgstr "每周"
+
+msgid "Weekly (Plugin Health Check)"
+msgstr "每周 (Plugin Health Check)"
+
+msgid "WordPress is up to date."
+msgstr "WordPress 已是最新。"
+
+msgid "[%1$s] %2$d plugins need attention"
+msgstr "[%1$s] 有 %2$d 个插件需要注意"
+
+msgid "[%s] WordPress/PHP needs attention"
+msgstr "[%s] WordPress/PHP 需要注意"
+
+msgid "automatic"
+msgstr "自动"
+
+msgid "inactive"
+msgstr "未启用"
+
+msgid "manual"
+msgstr "手动"
+
+msgid "months without an update"
+msgstr "个月没有更新"
+
+msgid "name@example.com, name2@example.com"
+msgstr "name@example.com, name2@example.com"
+
+msgid "“Own update source” means the plugin names its own update target in its “Update URI” header and its freshness could not be checked. Plugins on GitHub are rated by their latest release and readme.txt using the same criteria as directory plugins."
+msgstr "“自有更新源”表示插件在“Update URI”标头中指定了自己的更新目标,因此无法检查其是否为最新。GitHub 上的插件根据其最新发布版本和 readme.txt 评估,标准与目录中的插件相同。"

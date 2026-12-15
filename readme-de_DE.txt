@@ -4,7 +4,7 @@ Tags: plugins, wartung, sicherheit, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.7
+Stable tag: 1.5.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Die Ergebnisse erscheinen direkt als zusätzliche Spalte in der normalen Plugin-
 Updates werden automatisch über das GitHub-Repository bezogen, kein zusätzlicher Update-Server nötig.
 
 == Changelog ==
+
+= 1.5.8 =
+* Übersetzungen ergänzt: Spanisch, Portugiesisch (Brasilien), Niederländisch, Polnisch, Japanisch und Chinesisch (vereinfacht).
 
 = 1.5.7 =
 * Englisch ist jetzt die Quellsprache und der Anzeigename lautet „Plugin Health Check“ (Deutsch, Dänisch, Italienisch und Französisch als Übersetzungen; auf Deutsch weiterhin „Plugin-Zustandsprüfung“); der Update-Checker wurde auf 6.x aktualisiert, und das Popup „Details ansehen“ fällt jetzt auch auf dieselbe Sprache zurück (z. B. zeigt de_AT den deutschen Text).

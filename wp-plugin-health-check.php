@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/Michele64/wp-plugin-health-check
  * Update URI:        https://github.com/Michele64/wp-plugin-health-check
  * Description:       Checks all installed plugins against the WordPress.org directory and reports closed, abandoned or long-unmaintained plugins.
- * Version:           1.5.7
+ * Version:           1.5.8
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi

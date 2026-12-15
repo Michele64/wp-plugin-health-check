@@ -1,0 +1,291 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: wp-plugin-health-check\n"
+"Last-Translator: Michele Chesi\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "\"External source\" means the plugin wasn't found in the directory and WordPress never got it from there either — normal for premium plugins."
+msgstr "「外部ソース」とは、プラグインがディレクトリに見つからず、WordPress もそこから取得したことがないことを意味します。プレミアムプラグインでは通常のことです。"
+
+msgid "Action needed"
+msgstr "対応が必要"
+
+msgid "Action needed after"
+msgstr "次の期間後に対応が必要"
+
+msgid "Automatic check"
+msgstr "自動チェック"
+
+msgid "Check completed."
+msgstr "チェックが完了しました。"
+
+msgid "Check installed plugins automatically in the background"
+msgstr "インストール済みプラグインをバックグラウンドで自動的にチェックする"
+
+msgid "Check now"
+msgstr "今すぐチェック"
+
+msgid "Checked against WordPress %s."
+msgstr "WordPress %s に対してチェックしました。"
+
+msgid "Checking %1$d of %2$d: %3$s"
+msgstr "%2$d 件中 %1$d 件をチェック中: %3$s"
+
+msgid "Checks all installed plugins against the WordPress.org directory and reports closed, abandoned or long-unmaintained plugins."
+msgstr "インストール済みのすべてのプラグインを WordPress.org ディレクトリと照合し、閉鎖された、放棄された、または長期間メンテナンスされていないプラグインを報告します。"
+
+msgid "Component"
+msgstr "コンポーネント"
+
+msgid "Daily"
+msgstr "毎日"
+
+msgid "Daily (Plugin Health Check)"
+msgstr "毎日 (Plugin Health Check)"
+
+msgid "Day of month:"
+msgstr "日:"
+
+msgid "Email notifications"
+msgstr "メール通知"
+
+msgid "Environment"
+msgstr "環境"
+
+msgid "External source"
+msgstr "外部ソース"
+
+msgid "Finding"
+msgstr "検出内容"
+
+msgid "How to read these findings"
+msgstr "この検出結果の見方"
+
+msgid "Interval:"
+msgstr "間隔:"
+
+msgid "It is sent after an automatic check."
+msgstr "自動チェックの後に送信されます。"
+
+msgid "Last automatic run: %s."
+msgstr "前回の自動実行: %s。"
+
+msgid "Last checked:"
+msgstr "最終チェック:"
+
+msgid "Last updated"
+msgstr "最終更新"
+
+msgid "Maintained"
+msgstr "メンテナンス中"
+
+msgid "Maintenance or security update to %s available."
+msgstr "%s へのメンテナンスまたはセキュリティ更新があります。"
+
+msgid "Monthly"
+msgstr "毎月"
+
+msgid "Monthly (Plugin Health Check)"
+msgstr "毎月 (Plugin Health Check)"
+
+msgid "Newer major version %s available."
+msgstr "より新しいメジャーバージョン %s があります。"
+
+msgid "Next run: %s."
+msgstr "次回の実行: %s。"
+
+msgid "No data yet. The first run calls the WordPress.org API once for every installed plugin and can take anywhere from thirty seconds to two minutes depending on how many you have."
+msgstr "まだデータがありません。初回の実行では、インストール済みの各プラグインにつき WordPress.org API を 1 回呼び出すため、プラグインの数によっては 30 秒から 2 分ほどかかります。"
+
+msgid "No data yet. The first run starts automatically in the background as soon as WordPress next runs its scheduled tasks (usually within a few minutes). Alternatively, start it right away with “Check now”."
+msgstr "まだデータがありません。初回の実行は、WordPress が次に予定タスクを実行したときに(通常は数分以内に)バックグラウンドで自動的に始まります。「今すぐチェック」ですぐに開始することもできます。"
+
+msgid "No longer available in the directory. The plugin was likely closed — possible reasons include withdrawal by the author, a policy violation, or a security vulnerability."
+msgstr "ディレクトリでは提供されなくなりました。プラグインは閉鎖された可能性が高く、作者による取り下げ、ポリシー違反、セキュリティ脆弱性などが考えられます。"
+
+msgid "No permission."
+msgstr "権限がありません。"
+
+msgid "No update for %d months."
+msgstr "%d か月間更新なし。"
+
+msgid "No update for %d months. For a plugin on a live site, this is a candidate for replacement."
+msgstr "%d か月間更新なし。本番サイトのプラグインとしては、置き換えを検討すべき候補です。"
+
+msgid "No update information available; check for updates under Dashboard → Updates."
+msgstr "更新情報がありません。ダッシュボード → 更新 で更新を確認してください。"
+
+msgid "Not checked yet"
+msgstr "未チェック"
+
+msgid "Not sourced from the WordPress.org directory. This is normal for premium plugins; check with the vendor for how up to date it is."
+msgstr "WordPress.org ディレクトリ由来ではありません。プレミアムプラグインでは通常のことです。最新かどうかは提供元に確認してください。"
+
+msgid "Only send an email when new findings have appeared"
+msgstr "新しい検出結果が出たときだけメールを送信する"
+
+msgid "Only tested up to WordPress %1$s, %2$s is installed."
+msgstr "WordPress %1$s までしかテストされていません。インストール済みは %2$s です。"
+
+msgid "Own update source"
+msgstr "独自の更新ソース"
+
+msgid "Plugin"
+msgstr "プラグイン"
+
+msgid "Plugin Health"
+msgstr "Plugin Health"
+
+msgid "Plugin Health Check"
+msgstr "Plugin Health Check"
+
+msgid "Plugins"
+msgstr "プラグイン"
+
+msgid "Preparing check …"
+msgstr "チェックを準備中 …"
+
+msgid "Recipients"
+msgstr "受信者"
+
+msgid "Recommended"
+msgstr "推奨"
+
+msgid "Review"
+msgstr "要確認"
+
+msgid "Save settings"
+msgstr "設定を保存"
+
+msgid "Saving report …"
+msgstr "レポートを保存中 …"
+
+msgid "Send an email when action is required"
+msgstr "対応が必要なときにメールを送信する"
+
+msgid "Separate multiple addresses with a comma."
+msgstr "複数のアドレスはカンマで区切ってください。"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Settings saved."
+msgstr "設定を保存しました。"
+
+msgid "Site time zone: %s."
+msgstr "サイトのタイムゾーン: %s。"
+
+msgid "Status"
+msgstr "ステータス"
+
+msgid "Supported."
+msgstr "サポート対象です。"
+
+msgid "Supported; PHP %s is recommended."
+msgstr "サポート対象です。PHP %s を推奨します。"
+
+msgid "Tested up to"
+msgstr "動作確認済みバージョン"
+
+msgid "The \"Tested up to\" value comes from the %1$s header in %2$s. It's maintained by the plugin author and never verified by anyone else — the number can be bumped without changing a single line of code. So a finding based on it is a hint, not proof. When in doubt, the date of the last update says more about how well maintained a plugin actually is."
+msgstr "「動作確認済みバージョン」の値は、%2$s 内の %1$s ヘッダーに由来します。この値はプラグインの作者が管理しており、他の誰も検証していません。コードを 1 行も変えずに数字だけを上げることもできます。したがって、これに基づく検出結果は目安であり、証拠ではありません。迷ったときは、最終更新日のほうがプラグインがどれだけきちんとメンテナンスされているかをよく示します。"
+
+msgid "The PHP recommendation could not be retrieved from WordPress.org."
+msgstr "PHP の推奨バージョンを WordPress.org から取得できませんでした。"
+
+msgid "The check was aborted:"
+msgstr "チェックは中止されました:"
+
+msgid "The email only goes out when something is actually flagged as \"action needed.\""
+msgstr "メールは、実際に「対応が必要」と判定されたものがある場合にのみ送信されます。"
+
+msgid "The first run starts by itself after setup; after that the check runs at the chosen time via WP-Cron."
+msgstr "初回の実行はセットアップ後に自動で始まります。以降は、選択した時刻に WP-Cron でチェックが実行されます。"
+
+msgid "The following email address(es) were invalid and were not saved: %s"
+msgstr "次のメールアドレスは無効だったため保存されませんでした: %s"
+
+msgid "The time is the earliest start: WP-Cron starts the check on the first page visit after it."
+msgstr "この時刻は最も早い開始時刻です。その後の最初のページアクセスで WP-Cron がチェックを開始します。"
+
+msgid "The version recommendations come from WordPress.org (the same source as Tools → Site Health)."
+msgstr "バージョンの推奨値は WordPress.org から取得しています(ツール → サイトヘルス と同じ情報源です)。"
+
+msgid "This PHP version is too old for this WordPress version (minimum: %s)."
+msgstr "この PHP バージョンは、この WordPress バージョンには古すぎます(最低: %s)。"
+
+msgid "This PHP version no longer receives security updates."
+msgstr "この PHP バージョンにはセキュリティ更新が提供されなくなりました。"
+
+msgid "This PHP version only receives security updates."
+msgstr "この PHP バージョンにはセキュリティ更新のみが提供されます。"
+
+msgid "Time:"
+msgstr "時刻:"
+
+msgid "Unknown"
+msgstr "不明"
+
+msgid "Unknown plugin."
+msgstr "不明なプラグイン。"
+
+msgid "Up to date"
+msgstr "最新"
+
+msgid "Update: %s"
+msgstr "更新: %s"
+
+msgid "Updates itself via %s (Update URI), not via WordPress.org. Whether it is up to date is not checked against the directory."
+msgstr "WordPress.org ではなく %s(Update URI)経由で自身を更新します。最新かどうかはディレクトリでは確認されません。"
+
+msgid "Updates itself via GitHub (Update URI), but GitHub could not be reached. Whether it is up to date could not be checked."
+msgstr "GitHub(Update URI)経由で自身を更新しますが、GitHub に接続できませんでした。最新かどうかを確認できませんでした。"
+
+msgid "Version"
+msgstr "バージョン"
+
+msgid "Warn after"
+msgstr "警告するまでの期間"
+
+msgid "Warning: WP-Cron does not seem to run reliably on this site (disabled or run overdue). Without a system cron job that calls wp-cron.php regularly, the automatic check only happens when the site is visited."
+msgstr "警告: このサイトでは WP-Cron が確実に動作していないようです(無効、または実行の遅延)。wp-cron.php を定期的に呼び出すシステムの cron ジョブがない場合、自動チェックはサイトが訪問されたときにのみ実行されます。"
+
+msgid "Weekday:"
+msgstr "曜日:"
+
+msgid "Weekly"
+msgstr "毎週"
+
+msgid "Weekly (Plugin Health Check)"
+msgstr "毎週 (Plugin Health Check)"
+
+msgid "WordPress is up to date."
+msgstr "WordPress は最新です。"
+
+msgid "[%1$s] %2$d plugins need attention"
+msgstr "[%1$s] 要注意のプラグインが %2$d 件あります"
+
+msgid "[%s] WordPress/PHP needs attention"
+msgstr "[%s] WordPress/PHP に注意が必要です"
+
+msgid "automatic"
+msgstr "自動"
+
+msgid "inactive"
+msgstr "無効"
+
+msgid "manual"
+msgstr "手動"
+
+msgid "months without an update"
+msgstr "か月間更新なし"
+
+msgid "name@example.com, name2@example.com"
+msgstr "name@example.com, name2@example.com"
+
+msgid "“Own update source” means the plugin names its own update target in its “Update URI” header and its freshness could not be checked. Plugins on GitHub are rated by their latest release and readme.txt using the same criteria as directory plugins."
+msgstr "「独自の更新ソース」とは、プラグインが「Update URI」ヘッダーで独自の更新先を指定しており、最新かどうかを確認できなかったことを意味します。GitHub 上のプラグインは、最新リリースと readme.txt に基づき、ディレクトリのプラグインと同じ基準で評価されます。"

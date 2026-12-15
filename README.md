@@ -1,6 +1,6 @@
 # Plugin Health Check
 
-**Version:** 1.5.7
+**Version:** 1.5.8
 
 A WordPress admin tool that checks every installed plugin against the WordPress.org directory and flags plugins that have been closed, removed, or not updated in a long time.
 
@@ -15,7 +15,7 @@ A WordPress admin tool that checks every installed plugin against the WordPress.
 - The schedule repairs itself if the cron entry goes missing; the settings page shows the last and next run and warns if WP-Cron is not running reliably
 - A dedicated report page under **Tools → Plugin-Zustand**, with an "Environment" table (WordPress and PHP: version, recommended version, status) based on WordPress.org data
 
-The source strings are German; translations for English (US/GB), Danish, Italian and French are included in `/languages` (`.pot` template, `.po` sources and compiled `.mo` files; text domain `wp-plugin-health-check`).
+The source strings are English; translations for German, Danish, Italian, French, Spanish, Portuguese (Brazil), Dutch, Polish, Japanese and Chinese (Simplified) are included in `/languages` (`.pot` template, `.po` sources and compiled `.mo` files; text domain `wp-plugin-health-check`).
 
 ## Installation
 

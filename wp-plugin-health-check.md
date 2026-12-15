@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-**Version:** 1.5.7
+**Version:** 1.5.8
 
 Versionierung nach Schema `major.minor.patch`. Die Version wird beim Entwickeln von Hand an allen Stellen eingetragen: Plugin-Header, `Stable tag` in `readme.txt` und allen `readme-{locale}.txt` sowie die Zeile `**Version:**` in `README.md` und in dieser Datei. `./release.sh` liest sie nur, prüft die Übereinstimmung und veröffentlicht.
 
@@ -88,7 +88,7 @@ define( 'WPHC_GITHUB_TOKEN', 'github_pat_...' );
 
 - `wp-plugin-health-check.php` – gesamte Plugin-Logik
 - `uninstall.php` – Aufräumen beim Löschen
-- `languages/` – `.pot`, `.po`, `.mo` für de_DE, da_DK, it_IT, fr_FR (Quellsprache der Texte ist Englisch)
+- `languages/` – `.pot`, `.po`, `.mo` für de_DE, da_DK, it_IT, fr_FR, es_ES, pt_BR, nl_NL, pl_PL, ja, zh_CN (Quellsprache der Texte ist Englisch)
 - `readme.txt`, `readme-{locale}.txt` – Quelle für das „Details anzeigen"-Popup (lokalisiert)
 - `lib/plugin-update-checker/` – Plugin Update Checker 6.x, Updates über GitHub-Releases (wird nur im Backend, bei Cron und in WP-CLI geladen, siehe `pzp_init_updater()`, Init-Priorität 20; Popup „Details ansehen“ zeigt die lokalisierte `readme-{locale}.txt` über `pzp_localize_plugin_info()`)
 - `release.sh` – prüft, dass die Version überall gleich steht (ändert keine Dateien), committet, taggt, pusht und erstellt das GitHub-Release `v<Version>` mit ZIP-Asset (Ordner im ZIP ohne Versionsnummer)
@@ -98,3 +98,8 @@ define( 'WPHC_GITHUB_TOKEN', 'github_pat_...' );
 ## Neue Texte übersetzen
 
 Quelltexte sind Englisch, Deutsch ist die Übersetzung `de_DE`. Neue Strings in der `.pot` ergänzen, in den `.po` übersetzen und zu `.mo` kompilieren (`msgfmt` oder `polib`).
+
+## Versionsverlauf (Auszug)
+
+- **1.5.8** – Neu: Übersetzungen für Spanisch, Portugiesisch (Brasilien), Niederländisch, Polnisch, Japanisch und Chinesisch samt lokalisierten `readme-<locale>.txt`.
+- **1.5.7** – Englisch als Quellsprache, Anzeigename „Plugin Health Check“, Update-Checker 6.x.

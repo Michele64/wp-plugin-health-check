@@ -1,0 +1,291 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: wp-plugin-health-check\n"
+"Last-Translator: Michele Chesi\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "\"External source\" means the plugin wasn't found in the directory and WordPress never got it from there either — normal for premium plugins."
+msgstr "„Źródło zewnętrzne” oznacza, że wtyczki nie znaleziono w katalogu, a WordPress też nigdy jej stamtąd nie pobrał – to normalne w przypadku wtyczek premium."
+
+msgid "Action needed"
+msgstr "Wymagane działanie"
+
+msgid "Action needed after"
+msgstr "Wymagane działanie po"
+
+msgid "Automatic check"
+msgstr "Automatyczne sprawdzanie"
+
+msgid "Check completed."
+msgstr "Sprawdzanie zakończone."
+
+msgid "Check installed plugins automatically in the background"
+msgstr "Automatycznie sprawdzaj zainstalowane wtyczki w tle"
+
+msgid "Check now"
+msgstr "Sprawdź teraz"
+
+msgid "Checked against WordPress %s."
+msgstr "Sprawdzono względem WordPress %s."
+
+msgid "Checking %1$d of %2$d: %3$s"
+msgstr "Sprawdzanie %1$d z %2$d: %3$s"
+
+msgid "Checks all installed plugins against the WordPress.org directory and reports closed, abandoned or long-unmaintained plugins."
+msgstr "Sprawdza wszystkie zainstalowane wtyczki względem katalogu WordPress.org i zgłasza wtyczki zamknięte, porzucone lub od dawna nieutrzymywane."
+
+msgid "Component"
+msgstr "Komponent"
+
+msgid "Daily"
+msgstr "Codziennie"
+
+msgid "Daily (Plugin Health Check)"
+msgstr "Codziennie (Plugin Health Check)"
+
+msgid "Day of month:"
+msgstr "Dzień miesiąca:"
+
+msgid "Email notifications"
+msgstr "Powiadomienia e-mail"
+
+msgid "Environment"
+msgstr "Środowisko"
+
+msgid "External source"
+msgstr "Źródło zewnętrzne"
+
+msgid "Finding"
+msgstr "Ustalenie"
+
+msgid "How to read these findings"
+msgstr "Jak czytać te ustalenia"
+
+msgid "Interval:"
+msgstr "Interwał:"
+
+msgid "It is sent after an automatic check."
+msgstr "Jest wysyłany po automatycznym sprawdzeniu."
+
+msgid "Last automatic run: %s."
+msgstr "Ostatnie automatyczne uruchomienie: %s."
+
+msgid "Last checked:"
+msgstr "Ostatnio sprawdzono:"
+
+msgid "Last updated"
+msgstr "Ostatnia aktualizacja"
+
+msgid "Maintained"
+msgstr "Utrzymywana"
+
+msgid "Maintenance or security update to %s available."
+msgstr "Dostępna aktualizacja konserwacyjna lub bezpieczeństwa do wersji %s."
+
+msgid "Monthly"
+msgstr "Co miesiąc"
+
+msgid "Monthly (Plugin Health Check)"
+msgstr "Co miesiąc (Plugin Health Check)"
+
+msgid "Newer major version %s available."
+msgstr "Dostępna nowsza wersja główna %s."
+
+msgid "Next run: %s."
+msgstr "Następne uruchomienie: %s."
+
+msgid "No data yet. The first run calls the WordPress.org API once for every installed plugin and can take anywhere from thirty seconds to two minutes depending on how many you have."
+msgstr "Brak danych. Pierwsze uruchomienie wywołuje API WordPress.org raz dla każdej zainstalowanej wtyczki i może potrwać od trzydziestu sekund do dwóch minut, zależnie od ich liczby."
+
+msgid "No data yet. The first run starts automatically in the background as soon as WordPress next runs its scheduled tasks (usually within a few minutes). Alternatively, start it right away with “Check now”."
+msgstr "Brak danych. Pierwsze uruchomienie rozpocznie się automatycznie w tle, gdy tylko WordPress wykona zaplanowane zadania (zwykle w ciągu kilku minut). Można je też uruchomić od razu przyciskiem „Sprawdź teraz”."
+
+msgid "No longer available in the directory. The plugin was likely closed — possible reasons include withdrawal by the author, a policy violation, or a security vulnerability."
+msgstr "Niedostępna już w katalogu. Wtyczka została prawdopodobnie zamknięta – możliwe powody to wycofanie przez autora, naruszenie zasad lub luka bezpieczeństwa."
+
+msgid "No permission."
+msgstr "Brak uprawnień."
+
+msgid "No update for %d months."
+msgstr "Brak aktualizacji od %d mies."
+
+msgid "No update for %d months. For a plugin on a live site, this is a candidate for replacement."
+msgstr "Brak aktualizacji od %d mies. W przypadku wtyczki na działającej witrynie to kandydat do wymiany."
+
+msgid "No update information available; check for updates under Dashboard → Updates."
+msgstr "Brak informacji o aktualizacjach; sprawdź aktualizacje w Kokpit → Aktualizacje."
+
+msgid "Not checked yet"
+msgstr "Jeszcze nie sprawdzono"
+
+msgid "Not sourced from the WordPress.org directory. This is normal for premium plugins; check with the vendor for how up to date it is."
+msgstr "Nie pochodzi z katalogu WordPress.org. To normalne dla wtyczek premium; zapytaj dostawcę, jak jest aktualna."
+
+msgid "Only send an email when new findings have appeared"
+msgstr "Wysyłaj e-mail tylko wtedy, gdy pojawią się nowe ustalenia"
+
+msgid "Only tested up to WordPress %1$s, %2$s is installed."
+msgstr "Przetestowano tylko do WordPress %1$s, zainstalowana jest wersja %2$s."
+
+msgid "Own update source"
+msgstr "Własne źródło aktualizacji"
+
+msgid "Plugin"
+msgstr "Wtyczka"
+
+msgid "Plugin Health"
+msgstr "Plugin Health"
+
+msgid "Plugin Health Check"
+msgstr "Plugin Health Check"
+
+msgid "Plugins"
+msgstr "Wtyczki"
+
+msgid "Preparing check …"
+msgstr "Przygotowywanie sprawdzania …"
+
+msgid "Recipients"
+msgstr "Odbiorcy"
+
+msgid "Recommended"
+msgstr "Zalecana"
+
+msgid "Review"
+msgstr "Do przeglądu"
+
+msgid "Save settings"
+msgstr "Zapisz ustawienia"
+
+msgid "Saving report …"
+msgstr "Zapisywanie raportu …"
+
+msgid "Send an email when action is required"
+msgstr "Wyślij e-mail, gdy wymagane jest działanie"
+
+msgid "Separate multiple addresses with a comma."
+msgstr "Oddziel kilka adresów przecinkiem."
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Settings saved."
+msgstr "Ustawienia zapisane."
+
+msgid "Site time zone: %s."
+msgstr "Strefa czasowa witryny: %s."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Supported."
+msgstr "Obsługiwana."
+
+msgid "Supported; PHP %s is recommended."
+msgstr "Obsługiwana; zalecany jest PHP %s."
+
+msgid "Tested up to"
+msgstr "Przetestowano do"
+
+msgid "The \"Tested up to\" value comes from the %1$s header in %2$s. It's maintained by the plugin author and never verified by anyone else — the number can be bumped without changing a single line of code. So a finding based on it is a hint, not proof. When in doubt, the date of the last update says more about how well maintained a plugin actually is."
+msgstr "Wartość „Przetestowano do” pochodzi z nagłówka %1$s w %2$s. Utrzymuje ją autor wtyczki i nikt inny jej nie weryfikuje – liczbę można podnieść bez zmiany ani jednej linii kodu. Ustalenie oparte na niej jest więc wskazówką, nie dowodem. W razie wątpliwości data ostatniej aktualizacji więcej mówi o tym, jak dobrze wtyczka jest utrzymywana."
+
+msgid "The PHP recommendation could not be retrieved from WordPress.org."
+msgstr "Nie udało się pobrać zalecenia dotyczącego PHP z WordPress.org."
+
+msgid "The check was aborted:"
+msgstr "Sprawdzanie zostało przerwane:"
+
+msgid "The email only goes out when something is actually flagged as \"action needed.\""
+msgstr "E-mail jest wysyłany tylko wtedy, gdy coś zostanie faktycznie oznaczone jako „wymagane działanie”."
+
+msgid "The first run starts by itself after setup; after that the check runs at the chosen time via WP-Cron."
+msgstr "Pierwsze uruchomienie startuje samo po konfiguracji; potem sprawdzanie działa o wybranej porze przez WP-Cron."
+
+msgid "The following email address(es) were invalid and were not saved: %s"
+msgstr "Następujące adresy e-mail były nieprawidłowe i nie zostały zapisane: %s"
+
+msgid "The time is the earliest start: WP-Cron starts the check on the first page visit after it."
+msgstr "Godzina to najwcześniejszy start: WP-Cron uruchamia sprawdzanie przy pierwszym odwiedzeniu strony po tej godzinie."
+
+msgid "The version recommendations come from WordPress.org (the same source as Tools → Site Health)."
+msgstr "Zalecenia dotyczące wersji pochodzą z WordPress.org (to samo źródło co Narzędzia → Kondycja witryny)."
+
+msgid "This PHP version is too old for this WordPress version (minimum: %s)."
+msgstr "Ta wersja PHP jest zbyt stara dla tej wersji WordPress (minimum: %s)."
+
+msgid "This PHP version no longer receives security updates."
+msgstr "Ta wersja PHP nie otrzymuje już aktualizacji bezpieczeństwa."
+
+msgid "This PHP version only receives security updates."
+msgstr "Ta wersja PHP otrzymuje już tylko aktualizacje bezpieczeństwa."
+
+msgid "Time:"
+msgstr "Godzina:"
+
+msgid "Unknown"
+msgstr "Nieznany"
+
+msgid "Unknown plugin."
+msgstr "Nieznana wtyczka."
+
+msgid "Up to date"
+msgstr "Aktualna"
+
+msgid "Update: %s"
+msgstr "Aktualizacja: %s"
+
+msgid "Updates itself via %s (Update URI), not via WordPress.org. Whether it is up to date is not checked against the directory."
+msgstr "Aktualizuje się sama przez %s (Update URI), a nie przez WordPress.org. Nie sprawdzono w katalogu, czy jest aktualna."
+
+msgid "Updates itself via GitHub (Update URI), but GitHub could not be reached. Whether it is up to date could not be checked."
+msgstr "Aktualizuje się sama przez GitHub (Update URI), ale nie udało się połączyć z GitHubem. Nie można było sprawdzić, czy jest aktualna."
+
+msgid "Version"
+msgstr "Wersja"
+
+msgid "Warn after"
+msgstr "Ostrzegaj po"
+
+msgid "Warning: WP-Cron does not seem to run reliably on this site (disabled or run overdue). Without a system cron job that calls wp-cron.php regularly, the automatic check only happens when the site is visited."
+msgstr "Ostrzeżenie: WP-Cron nie wydaje się działać niezawodnie na tej witrynie (wyłączony lub opóźniony). Bez systemowego zadania cron, które regularnie wywołuje wp-cron.php, automatyczne sprawdzanie odbywa się tylko wtedy, gdy ktoś odwiedza witrynę."
+
+msgid "Weekday:"
+msgstr "Dzień tygodnia:"
+
+msgid "Weekly"
+msgstr "Co tydzień"
+
+msgid "Weekly (Plugin Health Check)"
+msgstr "Co tydzień (Plugin Health Check)"
+
+msgid "WordPress is up to date."
+msgstr "WordPress jest aktualny."
+
+msgid "[%1$s] %2$d plugins need attention"
+msgstr "[%1$s] Wtyczki wymagające uwagi: %2$d"
+
+msgid "[%s] WordPress/PHP needs attention"
+msgstr "[%s] WordPress/PHP wymaga uwagi"
+
+msgid "automatic"
+msgstr "automatyczne"
+
+msgid "inactive"
+msgstr "nieaktywna"
+
+msgid "manual"
+msgstr "ręczne"
+
+msgid "months without an update"
+msgstr "miesięcy bez aktualizacji"
+
+msgid "name@example.com, name2@example.com"
+msgstr "imie@example.com, imie2@example.com"
+
+msgid "“Own update source” means the plugin names its own update target in its “Update URI” header and its freshness could not be checked. Plugins on GitHub are rated by their latest release and readme.txt using the same criteria as directory plugins."
+msgstr "„Własne źródło aktualizacji” oznacza, że wtyczka wskazuje własny cel aktualizacji w nagłówku „Update URI”, a jej aktualności nie dało się sprawdzić. Wtyczki na GitHubie są oceniane według najnowszego wydania i pliku readme.txt, tymi samymi kryteriami co wtyczki z katalogu."

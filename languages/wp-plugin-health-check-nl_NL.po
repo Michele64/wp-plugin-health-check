@@ -1,0 +1,291 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: wp-plugin-health-check\n"
+"Last-Translator: Michele Chesi\n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "\"External source\" means the plugin wasn't found in the directory and WordPress never got it from there either — normal for premium plugins."
+msgstr "“Externe bron” betekent dat de plugin niet in de directory is gevonden en WordPress hem er ook nooit vandaan heeft gehaald – normaal bij premium plugins."
+
+msgid "Action needed"
+msgstr "Actie vereist"
+
+msgid "Action needed after"
+msgstr "Actie vereist na"
+
+msgid "Automatic check"
+msgstr "Automatische controle"
+
+msgid "Check completed."
+msgstr "Controle voltooid."
+
+msgid "Check installed plugins automatically in the background"
+msgstr "Geïnstalleerde plugins automatisch op de achtergrond controleren"
+
+msgid "Check now"
+msgstr "Nu controleren"
+
+msgid "Checked against WordPress %s."
+msgstr "Gecontroleerd met WordPress %s."
+
+msgid "Checking %1$d of %2$d: %3$s"
+msgstr "%1$d van %2$d controleren: %3$s"
+
+msgid "Checks all installed plugins against the WordPress.org directory and reports closed, abandoned or long-unmaintained plugins."
+msgstr "Controleert alle geïnstalleerde plugins aan de hand van de WordPress.org-directory en meldt gesloten, verlaten of al lang niet meer onderhouden plugins."
+
+msgid "Component"
+msgstr "Component"
+
+msgid "Daily"
+msgstr "Dagelijks"
+
+msgid "Daily (Plugin Health Check)"
+msgstr "Dagelijks (Plugin Health Check)"
+
+msgid "Day of month:"
+msgstr "Dag van de maand:"
+
+msgid "Email notifications"
+msgstr "E-mailmeldingen"
+
+msgid "Environment"
+msgstr "Omgeving"
+
+msgid "External source"
+msgstr "Externe bron"
+
+msgid "Finding"
+msgstr "Bevinding"
+
+msgid "How to read these findings"
+msgstr "Hoe deze bevindingen te lezen"
+
+msgid "Interval:"
+msgstr "Interval:"
+
+msgid "It is sent after an automatic check."
+msgstr "Wordt verstuurd na een automatische controle."
+
+msgid "Last automatic run: %s."
+msgstr "Laatste automatische run: %s."
+
+msgid "Last checked:"
+msgstr "Laatst gecontroleerd:"
+
+msgid "Last updated"
+msgstr "Laatst bijgewerkt"
+
+msgid "Maintained"
+msgstr "Onderhouden"
+
+msgid "Maintenance or security update to %s available."
+msgstr "Onderhouds- of beveiligingsupdate naar %s beschikbaar."
+
+msgid "Monthly"
+msgstr "Maandelijks"
+
+msgid "Monthly (Plugin Health Check)"
+msgstr "Maandelijks (Plugin Health Check)"
+
+msgid "Newer major version %s available."
+msgstr "Nieuwere hoofdversie %s beschikbaar."
+
+msgid "Next run: %s."
+msgstr "Volgende run: %s."
+
+msgid "No data yet. The first run calls the WordPress.org API once for every installed plugin and can take anywhere from thirty seconds to two minutes depending on how many you have."
+msgstr "Nog geen gegevens. De eerste run roept de WordPress.org-API één keer aan voor elke geïnstalleerde plugin en kan, afhankelijk van het aantal, dertig seconden tot twee minuten duren."
+
+msgid "No data yet. The first run starts automatically in the background as soon as WordPress next runs its scheduled tasks (usually within a few minutes). Alternatively, start it right away with “Check now”."
+msgstr "Nog geen gegevens. De eerste run start automatisch op de achtergrond zodra WordPress de volgende keer zijn geplande taken uitvoert (meestal binnen enkele minuten). Je kunt hem ook meteen starten met “Nu controleren”."
+
+msgid "No longer available in the directory. The plugin was likely closed — possible reasons include withdrawal by the author, a policy violation, or a security vulnerability."
+msgstr "Niet meer beschikbaar in de directory. De plugin is waarschijnlijk gesloten – mogelijke redenen zijn intrekking door de auteur, een beleidsovertreding of een beveiligingslek."
+
+msgid "No permission."
+msgstr "Geen toestemming."
+
+msgid "No update for %d months."
+msgstr "Al %d maanden geen update."
+
+msgid "No update for %d months. For a plugin on a live site, this is a candidate for replacement."
+msgstr "Al %d maanden geen update. Voor een plugin op een live site is dit een kandidaat voor vervanging."
+
+msgid "No update information available; check for updates under Dashboard → Updates."
+msgstr "Geen update-informatie beschikbaar; controleer de updates onder Dashboard → Updates."
+
+msgid "Not checked yet"
+msgstr "Nog niet gecontroleerd"
+
+msgid "Not sourced from the WordPress.org directory. This is normal for premium plugins; check with the vendor for how up to date it is."
+msgstr "Niet afkomstig uit de WordPress.org-directory. Dit is normaal bij premium plugins; vraag de leverancier hoe actueel hij is."
+
+msgid "Only send an email when new findings have appeared"
+msgstr "Alleen een e-mail sturen wanneer er nieuwe bevindingen zijn"
+
+msgid "Only tested up to WordPress %1$s, %2$s is installed."
+msgstr "Alleen getest tot WordPress %1$s, %2$s is geïnstalleerd."
+
+msgid "Own update source"
+msgstr "Eigen updatebron"
+
+msgid "Plugin"
+msgstr "Plugin"
+
+msgid "Plugin Health"
+msgstr "Plugin Health"
+
+msgid "Plugin Health Check"
+msgstr "Plugin Health Check"
+
+msgid "Plugins"
+msgstr "Plugins"
+
+msgid "Preparing check …"
+msgstr "Controle voorbereiden …"
+
+msgid "Recipients"
+msgstr "Ontvangers"
+
+msgid "Recommended"
+msgstr "Aanbevolen"
+
+msgid "Review"
+msgstr "Beoordelen"
+
+msgid "Save settings"
+msgstr "Instellingen opslaan"
+
+msgid "Saving report …"
+msgstr "Rapport opslaan …"
+
+msgid "Send an email when action is required"
+msgstr "E-mail sturen wanneer actie vereist is"
+
+msgid "Separate multiple addresses with a comma."
+msgstr "Scheid meerdere adressen met een komma."
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Settings saved."
+msgstr "Instellingen opgeslagen."
+
+msgid "Site time zone: %s."
+msgstr "Tijdzone van de site: %s."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Supported."
+msgstr "Ondersteund."
+
+msgid "Supported; PHP %s is recommended."
+msgstr "Ondersteund; PHP %s wordt aanbevolen."
+
+msgid "Tested up to"
+msgstr "Getest tot"
+
+msgid "The \"Tested up to\" value comes from the %1$s header in %2$s. It's maintained by the plugin author and never verified by anyone else — the number can be bumped without changing a single line of code. So a finding based on it is a hint, not proof. When in doubt, the date of the last update says more about how well maintained a plugin actually is."
+msgstr "De waarde “Getest tot” komt uit de header %1$s in %2$s. Ze wordt door de pluginauteur bijgehouden en door niemand anders gecontroleerd – het getal kan worden verhoogd zonder één regel code te wijzigen. Een bevinding die hierop is gebaseerd, is dus een aanwijzing, geen bewijs. In geval van twijfel zegt de datum van de laatste update meer over hoe goed een plugin wordt onderhouden."
+
+msgid "The PHP recommendation could not be retrieved from WordPress.org."
+msgstr "De PHP-aanbeveling kon niet van WordPress.org worden opgehaald."
+
+msgid "The check was aborted:"
+msgstr "De controle is afgebroken:"
+
+msgid "The email only goes out when something is actually flagged as \"action needed.\""
+msgstr "De e-mail wordt alleen verstuurd wanneer iets echt als “actie vereist” is gemarkeerd."
+
+msgid "The first run starts by itself after setup; after that the check runs at the chosen time via WP-Cron."
+msgstr "De eerste run start vanzelf na de installatie; daarna draait de controle op het gekozen tijdstip via WP-Cron."
+
+msgid "The following email address(es) were invalid and were not saved: %s"
+msgstr "De volgende e-mailadressen waren ongeldig en zijn niet opgeslagen: %s"
+
+msgid "The time is the earliest start: WP-Cron starts the check on the first page visit after it."
+msgstr "De tijd is de vroegste start: WP-Cron start de controle bij het eerste paginabezoek erna."
+
+msgid "The version recommendations come from WordPress.org (the same source as Tools → Site Health)."
+msgstr "De versieaanbevelingen komen van WordPress.org (dezelfde bron als Extra → Sitegezondheid)."
+
+msgid "This PHP version is too old for this WordPress version (minimum: %s)."
+msgstr "Deze PHP-versie is te oud voor deze WordPress-versie (minimaal: %s)."
+
+msgid "This PHP version no longer receives security updates."
+msgstr "Deze PHP-versie krijgt geen beveiligingsupdates meer."
+
+msgid "This PHP version only receives security updates."
+msgstr "Deze PHP-versie krijgt alleen nog beveiligingsupdates."
+
+msgid "Time:"
+msgstr "Tijd:"
+
+msgid "Unknown"
+msgstr "Onbekend"
+
+msgid "Unknown plugin."
+msgstr "Onbekende plugin."
+
+msgid "Up to date"
+msgstr "Up-to-date"
+
+msgid "Update: %s"
+msgstr "Update: %s"
+
+msgid "Updates itself via %s (Update URI), not via WordPress.org. Whether it is up to date is not checked against the directory."
+msgstr "Werkt zichzelf bij via %s (Update URI), niet via WordPress.org. Of hij actueel is, wordt niet met de directory gecontroleerd."
+
+msgid "Updates itself via GitHub (Update URI), but GitHub could not be reached. Whether it is up to date could not be checked."
+msgstr "Werkt zichzelf bij via GitHub (Update URI), maar GitHub was niet bereikbaar. Of hij actueel is, kon niet worden gecontroleerd."
+
+msgid "Version"
+msgstr "Versie"
+
+msgid "Warn after"
+msgstr "Waarschuwen na"
+
+msgid "Warning: WP-Cron does not seem to run reliably on this site (disabled or run overdue). Without a system cron job that calls wp-cron.php regularly, the automatic check only happens when the site is visited."
+msgstr "Waarschuwing: WP-Cron lijkt op deze site niet betrouwbaar te werken (uitgeschakeld of achterlopend). Zonder systeem-cronjob die regelmatig wp-cron.php aanroept, vindt de automatische controle alleen plaats wanneer de site wordt bezocht."
+
+msgid "Weekday:"
+msgstr "Weekdag:"
+
+msgid "Weekly"
+msgstr "Wekelijks"
+
+msgid "Weekly (Plugin Health Check)"
+msgstr "Wekelijks (Plugin Health Check)"
+
+msgid "WordPress is up to date."
+msgstr "WordPress is up-to-date."
+
+msgid "[%1$s] %2$d plugins need attention"
+msgstr "[%1$s] %2$d plugins vragen aandacht"
+
+msgid "[%s] WordPress/PHP needs attention"
+msgstr "[%s] WordPress/PHP vraagt aandacht"
+
+msgid "automatic"
+msgstr "automatisch"
+
+msgid "inactive"
+msgstr "inactief"
+
+msgid "manual"
+msgstr "handmatig"
+
+msgid "months without an update"
+msgstr "maanden zonder update"
+
+msgid "name@example.com, name2@example.com"
+msgstr "naam@example.com, naam2@example.com"
+
+msgid "“Own update source” means the plugin names its own update target in its “Update URI” header and its freshness could not be checked. Plugins on GitHub are rated by their latest release and readme.txt using the same criteria as directory plugins."
+msgstr "“Eigen updatebron” betekent dat de plugin in de header “Update URI” een eigen updatedoel noemt en de actualiteit ervan niet kon worden gecontroleerd. Plugins op GitHub worden beoordeeld op basis van hun nieuwste release en readme.txt, met dezelfde criteria als plugins uit de directory."
