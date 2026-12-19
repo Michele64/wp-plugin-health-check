@@ -37,5 +37,8 @@ git push origin HEAD
 git push origin "$TAG"
 
 gh release create "$TAG" "$ZIP" --title "$VERSION" --generate-notes
+
+# Keep the ZIP in the project folder (parent directory) for manual upload.
+cp "$ZIP" "../$SLUG-$VERSION.zip"
 rm -f "$ZIP"
-echo "Released $TAG"
+echo "Released $TAG (ZIP also copied to project folder)"
