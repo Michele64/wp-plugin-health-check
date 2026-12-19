@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/Michele64/wp-plugin-health-check
  * Update URI:        https://github.com/Michele64/wp-plugin-health-check
  * Description:       Checks all installed plugins against the WordPress.org directory and reports closed, abandoned or long-unmaintained plugins.
- * Version:           1.5.8
+ * Version:           1.5.9
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Michele Chesi
@@ -155,7 +155,7 @@ final class PZP_Plugin_Health {
 	/** Prevents cron and a manual run from checking at the same time. */
 	const LOCK          = 'pzp_scan_lock';
 	const CAP       = 'activate_plugins';
-	const SLUG      = 'plugin-zustandspruefung';
+	const SLUG      = 'wp-plugin-health-check';
 	const TD        = 'wp-plugin-health-check';
 
 	/** Severity levels, ascending. */
@@ -1072,7 +1072,7 @@ final class PZP_Plugin_Health {
 		if ( $item['last_updated'] ) {
 			printf(
 				'<br><span class="description">%s</span>',
-				esc_html( sprintf( __( 'Update: %s', self::TD ), date_i18n( 'M Y', strtotime( $item['last_updated'] ) ) ) )
+				esc_html( sprintf( __( 'Update: %s', self::TD ), wp_date( 'M Y', strtotime( $item['last_updated'] ) ) ) )
 			);
 		}
 	}
@@ -1591,7 +1591,7 @@ final class PZP_Plugin_Health {
 		return $rows;
 	}
 
-	/** Liefert „Haupt.Neben" einer Versionsnummer (6.8.2 -> 6.8). */
+	/** Returns the "major.minor" part of a version number (6.8.2 -> 6.8). */
 	private function branch( $version ) {
 		$parts = explode( '.', preg_replace( '/[^0-9.].*$/', '', (string) $version ) );
 		return implode( '.', array_slice( $parts, 0, 2 ) );
@@ -1679,7 +1679,7 @@ final class PZP_Plugin_Health {
 					<td>
 						<?php
 						echo $item['last_updated']
-							? esc_html( date_i18n( 'j. M Y', strtotime( $item['last_updated'] ) ) )
+							? esc_html( wp_date( 'j. M Y', strtotime( $item['last_updated'] ) ) )
 							: '&ndash;';
 						?>
 					</td>

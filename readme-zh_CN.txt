@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.8
+Stable tag: 1.5.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 更新会自动从 GitHub 仓库获取,无需单独的更新服务器。
 
 == Changelog ==
+
+= 1.5.9 =
+* 已修复:插件列表和报告表中的「最后更新」日期现在使用站点时区(wp_date()替代date_i18n())。
+* 管理页面URL现在使用英文slug(tools.php?page=wp-plugin-health-check,不再是plugin-zustandspruefung)。
+* 已从仓库中移除未使用的旧版Plugin Update Checker v5.7(插件从lib/加载v6.x)。
+* 代码注释已翻译为英文。
 
 = 1.5.8 =
 * 新增翻译:西班牙语、葡萄牙语(巴西)、荷兰语、波兰语、日语和简体中文。

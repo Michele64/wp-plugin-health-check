@@ -4,7 +4,7 @@ Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.8
+Stable tag: 1.5.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Los resultados aparecen directamente como una columna adicional en la lista norm
 Las actualizaciones se obtienen automáticamente del repositorio de GitHub; no hace falta ningún servidor de actualizaciones aparte.
 
 == Changelog ==
+
+= 1.5.9 =
+* Corregido: las fechas «Última actualización» en la lista de plugins y la tabla de informe ahora usan la zona horaria del sitio (wp_date() en lugar de date_i18n()).
+* La URL de la página de administración ahora usa el slug en inglés (tools.php?page=wp-plugin-health-check en lugar de plugin-zustandspruefung).
+* Se eliminó del repositorio el antiguo Plugin Update Checker v5.7 sin uso (el plugin carga la v6.x desde lib/).
+* Comentario de código traducido al inglés.
 
 = 1.5.8 =
 * Añadidas traducciones al español, portugués (Brasil), neerlandés, polaco, japonés y chino (simplificado).

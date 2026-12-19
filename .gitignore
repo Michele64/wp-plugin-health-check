@@ -1,6 +1,9 @@
 # Gebaute Pakete
 *.zip
 
+# Veraltete PUC-Bibliothek (wird nicht mehr verwendet, aktiv ist lib/)
+vendor/
+
 # Editor- und Systemdateien
 .DS_Store
 Thumbs.db

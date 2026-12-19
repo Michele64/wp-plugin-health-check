@@ -1,6 +1,6 @@
 # Plugin-Zustandsprüfung (wp-plugin-health-check)
 
-**Version:** 1.5.8
+**Version:** 1.5.9
 
 Versionierung nach Schema `major.minor.patch`. Die Version wird beim Entwickeln von Hand an allen Stellen eingetragen: Plugin-Header, `Stable tag` in `readme.txt` und allen `readme-{locale}.txt` sowie die Zeile `**Version:**` in `README.md` und in dieser Datei. `./release.sh` liest sie nur, prüft die Übereinstimmung und veröffentlicht.
 
@@ -101,5 +101,6 @@ Quelltexte sind Englisch, Deutsch ist die Übersetzung `de_DE`. Neue Strings in 
 
 ## Versionsverlauf (Auszug)
 
+- **1.5.9** – Bugfixes: `wp_date()` statt `date_i18n()` für Zeitzonen-korrekte Datumsanzeige, englischer SLUG für Admin-URL, entferntes veraltetes `vendor/`-Verzeichnis (PUC v5.7), englischer Code-Kommentar.
 - **1.5.8** – Neu: Übersetzungen für Spanisch, Portugiesisch (Brasilien), Niederländisch, Polnisch, Japanisch und Chinesisch samt lokalisierten `readme-<locale>.txt`.
 - **1.5.7** – Englisch als Quellsprache, Anzeigename „Plugin Health Check“, Update-Checker 6.x.
