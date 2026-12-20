@@ -1,5 +1,5 @@
 === Vérification de l'état des plugins ===
-Contributors: michelechesi
+Contributors: Michele64
 Tags: extensions, maintenance, sécurité, mises à jour
 Requires at least: 6.0
 Tested up to: 7.2

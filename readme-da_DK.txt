@@ -1,5 +1,5 @@
 === Plugin-tilstandskontrol ===
-Contributors: michelechesi
+Contributors: Michele64
 Tags: plugins, vedligeholdelse, sikkerhed, opdateringer
 Requires at least: 6.0
 Tested up to: 7.2

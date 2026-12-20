@@ -1,5 +1,5 @@
 === Plugin Health Check ===
-Contributors: michelechesi
+Contributors: Michele64
 Tags: plugins, maintenance, security, updates
 Requires at least: 6.0
 Tested up to: 7.2

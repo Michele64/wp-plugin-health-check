@@ -1,5 +1,5 @@
 === Controllo stato plugin ===
-Contributors: michelechesi
+Contributors: Michele64
 Tags: plugin, manutenzione, sicurezza, aggiornamenti
 Requires at least: 6.0
 Tested up to: 7.2
